@@ -62,3 +62,14 @@ def load_simulation_config() -> dict:
 @lru_cache(maxsize=None)
 def load_data_sources() -> dict:
     return _load_yaml("data_sources.yaml")
+
+
+@lru_cache(maxsize=None)
+def _territories_raw() -> dict:
+    return _load_yaml("territories.yaml")
+
+
+def department_territory(code: str) -> str:
+    """Territory id of a department code ('33' -> 'FR', '2A' -> 'COR', '974' -> 'RE')."""
+    raw = _territories_raw()
+    return raw.get("department_territory_overrides", {}).get(str(code), raw.get("department_default_territory", "FR"))
