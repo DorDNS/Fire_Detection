@@ -1,0 +1,30 @@
+# Data catalogue seed. "availability" per territory is "verified", "partial" or "unknown".
+# Nothing here is marked "verified" until a download/check has actually been done.
+version: 1
+sources:
+  weather:
+    id: open_meteo_era5
+    producer: "Open-Meteo (ERA5 based reanalysis API)"
+    url: "https://open-meteo.com/en/docs/historical-weather-api"
+    variables: [temperature_2m, relative_humidity_2m, wind_speed_10m, wind_direction_10m, precipitation]
+    native_resolution_km: 9        # to confirm at implementation time
+    license: "to verify"
+    availability: {FR: unknown, COR: unknown, GP: unknown, MQ: unknown, GF: unknown, RE: unknown, YT: unknown}
+  fuel:
+    id: esa_worldcover
+    producer: "ESA WorldCover"
+    url: "https://esa-worldcover.org/"
+    native_resolution_m: 10        # to confirm at implementation time
+    license: "to verify"
+    note: "Land cover used as fuel proxy only; not a fuel load map."
+    availability: {FR: unknown, COR: unknown, GP: unknown, MQ: unknown, GF: unknown, RE: unknown, YT: unknown}
+  terrain:
+    id: open_dem
+    producer: "to choose (Copernicus DEM / terrain tiles)"
+    license: "to verify"
+    availability: {FR: unknown, COR: unknown, GP: unknown, MQ: unknown, GF: unknown, RE: unknown, YT: unknown}
+  detection_images:
+    id: d_fire
+    producer: "D-Fire dataset"
+    classes: [smoke, fire]         # class order to confirm when auditing labels
+    license: "to verify"

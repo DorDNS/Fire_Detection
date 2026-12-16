@@ -1,0 +1,6 @@
+# Core, installed by EVERYONE
+numpy>=1.26
+scipy>=1.11
+pyyaml>=6.0
+pyproj>=3.6
+pytest>=8.0

@@ -1,0 +1,10 @@
+version: 1
+national_screening:
+  cell_size_m: 1000
+local_simulation:
+  default_cell_size_m: 250
+  min_cell_size_m: 50
+  default_half_size_km: 10        # AOI is a square of 2*half_size around the fire
+tiling:
+  tile_size_km: 50
+  buffer_km: 2                    # overlap to avoid border effects

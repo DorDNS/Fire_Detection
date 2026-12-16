@@ -1,0 +1,50 @@
+# National scope. No territory is hard coded in the code: everything comes from here.
+# crs_projected: metric CRS used for ALL distance/area/grid computations of the territory.
+# bbox_wgs84: [lon_min, lat_min, lon_max, lat_max], approximate, used for map framing only.
+# data_availability: "unknown" means NOT yet verified. It does not mean "no data" nor "no risk".
+version: 1
+territories:
+  FR:
+    name: "Metropolitan France (Hexagone)"
+    kind: metropole
+    crs_projected: "EPSG:2154"      # RGF93 / Lambert-93
+    bbox_wgs84: [-5.2, 41.3, 9.7, 51.2]
+    center_wgs84: [2.5, 46.6]
+  COR:
+    name: "Corsica"
+    kind: metropole
+    crs_projected: "EPSG:2154"      # Lambert-93 is valid for Corsica
+    bbox_wgs84: [8.5, 41.3, 9.6, 43.1]
+    center_wgs84: [9.1, 42.2]
+  GP:
+    name: "Guadeloupe"
+    kind: overseas
+    crs_projected: "EPSG:5490"      # RGAF09 / UTM zone 20N
+    bbox_wgs84: [-61.9, 15.8, -60.9, 16.6]
+    center_wgs84: [-61.55, 16.2]
+  MQ:
+    name: "Martinique"
+    kind: overseas
+    crs_projected: "EPSG:5490"
+    bbox_wgs84: [-61.3, 14.35, -60.7, 14.9]
+    center_wgs84: [-61.0, 14.65]
+  GF:
+    name: "French Guiana"
+    kind: overseas
+    crs_projected: "EPSG:2972"      # RGFG95 / UTM zone 22N
+    bbox_wgs84: [-54.7, 2.1, -51.5, 5.8]
+    center_wgs84: [-53.0, 4.0]
+  RE:
+    name: "Reunion"
+    kind: overseas
+    crs_projected: "EPSG:2975"      # RGR92 / UTM zone 40S
+    bbox_wgs84: [55.2, -21.45, 55.9, -20.85]
+    center_wgs84: [55.53, -21.12]
+  YT:
+    name: "Mayotte"
+    kind: overseas
+    crs_projected: "EPSG:4471"      # RGM04 / UTM zone 38S
+    bbox_wgs84: [44.95, -13.1, 45.35, -12.6]
+    center_wgs84: [45.17, -12.82]
+# Not covered yet (CRS and data availability to be checked): Saint-Martin, Saint-Barthelemy,
+# Saint-Pierre-et-Miquelon, Wallis-et-Futuna, French Polynesia, New Caledonia.
