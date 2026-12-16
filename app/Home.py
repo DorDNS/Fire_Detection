@@ -29,7 +29,7 @@ Use the pages in the sidebar. Every output shows its sources, resolution, date a
 )
 
 st.subheader("Current status")
-st.dataframe(pd.DataFrame(model_status()), hide_index=True, use_container_width=True)
+st.dataframe(pd.DataFrame(model_status()), hide_index=True, width="stretch")
 
 st.subheader("What this prototype does not do")
 st.markdown(
