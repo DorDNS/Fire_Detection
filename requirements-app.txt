@@ -9,3 +9,4 @@ geopandas>=0.14
 rasterio>=1.3
 xarray>=2024.1
 requests>=2.31
+cdsapi            # Copernicus CDS client, imported by src/features/cds_client.py (added by A, used by B)

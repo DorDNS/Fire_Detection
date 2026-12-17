@@ -54,6 +54,15 @@ Après l'analyse, la page peut produire une vidéo avec les cadres de détection
 
 Le téléchargement peut être limité par les conditions de YouTube ou par les droits de la vidéo : n'analyser que des vidéos que l'on a le droit d'utiliser. Les fichiers sont temporaires et ne vont jamais dans Git.
 
+## Outils externes (facultatifs, hors pip)
+
+Ces programmes ne sont pas des dépendances Python : l'application fonctionne sans eux, et les fonctions concernées affichent un message clair s'ils manquent.
+
+| Outil | Sert à | Installation (macOS) |
+|---|---|---|
+| `yt-dlp` | Télécharger une vidéo depuis un lien YouTube | `brew install yt-dlp` |
+| `ffmpeg` | Produire la vidéo avec cadres lisible dans un navigateur, et de meilleures vidéos YouTube | `brew install ffmpeg` |
+
 ## Moteur Roboflow (facultatif, comparaison seulement)
 
 Un modèle hébergé peut être interrogé pour comparaison. Ce n'est pas le modèle du projet (poids indisponibles, données inconnues, image envoyée à un tiers).
