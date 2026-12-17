@@ -162,8 +162,13 @@ def run_detection(image, conf_thresholds: Optional[Dict[str, float]] = None,
     img, exif, image_id = load_image(image)
     width, height = img.size
     meta = _exif_metadata(exif)
-    status = weights_status(weights_path) if model is None else {"validated": False, "path": "injected model"}
-    version = model_version(weights_path) if model is None else "injected-model"
+    info = getattr(model, "engine_info", None)  # optional engines (e.g. hosted Roboflow) describe themselves
+    if model is None:
+        status, version = weights_status(weights_path), model_version(weights_path)
+    elif info:
+        status, version = {"validated": bool(info.get("validated")), "path": info["path"]}, info["version"]
+    else:
+        status, version = {"validated": False, "path": "injected model"}, "injected-model"
     model = model or load_model(weights_path)
 
     kwargs = {"conf": min(thresholds.values()), "verbose": False}
@@ -197,7 +202,8 @@ def run_detection(image, conf_thresholds: Optional[Dict[str, float]] = None,
 
     warnings = []
     if not status["validated"]:
-        warnings.append("Weights have no training record (train_info.json): detections are NOT reliable.")
+        warnings.append(info["warning"] if info and info.get("warning") else
+                        "Weights have no training record (train_info.json): detections are NOT reliable.")
     if not detections:
         warnings.append("Nothing detected above the thresholds. This does not prove that there is no fire or smoke.")
     return {"image_id": image_id, "image_size": [width, height], "created_utc": utc_now_iso(),

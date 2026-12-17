@@ -1,0 +1,4 @@
+# Optional: hosted Roboflow comparison engine (needs a ROBOFLOW_API_KEY environment variable).
+# No Roboflow SDK needed: the engine calls the HTTP API directly (the SDK requires Python >= 3.10).
+-r requirements-detection.txt
+requests
