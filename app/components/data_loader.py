@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
 
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
+import yaml  # noqa: E402
 
 from src.config.settings import department_territory, load_data_sources, load_territories  # noqa: E402
 
@@ -112,3 +113,20 @@ def departments_table() -> pd.DataFrame:
     rows = [{"Code": f["properties"]["code"], "Department": f["properties"]["nom"],
              "Territory": f["properties"]["territory"]} for f in department_geojson()["features"]]
     return pd.DataFrame(rows).sort_values("Code").reset_index(drop=True)
+
+
+@st.cache_data
+def datasets_used() -> dict:
+    """Datasets and external assets actually used (configs/datasets_used.yaml)."""
+    return yaml.safe_load((ROOT / "configs" / "datasets_used.yaml").read_text())
+
+
+@st.cache_data
+def _read_metrics(path: str, mtime: float) -> dict:
+    return json.loads(Path(path).read_text())
+
+
+def evaluation_summary():
+    """models/detection/metrics.json, or None if no evaluation has been run. Re-read when the file changes."""
+    path = ROOT / "models" / "detection" / "metrics.json"
+    return _read_metrics(str(path), path.stat().st_mtime) if path.exists() else None

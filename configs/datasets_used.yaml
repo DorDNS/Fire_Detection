@@ -1,0 +1,46 @@
+# Datasets and external assets actually used by this prototype. Licence fields record only what was read on the
+# source page on the date given, never a guess. Anything not read is marked "to verify".
+version: 1
+checked_on: "2026-12-17"
+checked_note: "Licence text read from the repository or project page (stored copy served by the fetch tool), not from the LICENSE file itself."
+datasets:
+  - id: d_fire
+    name: "D-Fire images and labels"
+    producer: "Gaia (gaiasd/DFireDataset)"
+    url: "https://github.com/gaiasd/DFireDataset"
+    licence: "No licence name found on the repository page. Images remain subject to the terms of their original providers (web, surveillance cameras, public datasets such as HPWREN, FESB and FireNet). The README asks to cite two Neural Computing and Applications papers (2022 and 2023)."
+    licence_status: "unclear: check the repository LICENSE file and the original providers before any redistribution or commercial use"
+    downloaded: "2026-12-16"
+    coverage: "Images from the web, surveillance cameras and public datasets. No geolocation."
+    use: "Training and evaluation of Model 1 (class 0 smoke, class 1 fire)."
+    limits: "Near-duplicate frames across the official train and test split, so a regrouped split is used (see docs/evaluation.md). Not representative of French landscapes. Raw images are not stored in Git."
+  - id: france_departments
+    name: "France departments boundaries"
+    producer: "gregoiredavid/france-geojson, from IGN Admin Express COG 2018 and INSEE names and codes"
+    url: "https://github.com/gregoiredavid/france-geojson"
+    licence: "Licence ouverte (Etalab), as pointed to by the repository README through the Admin Express terms of use. No LICENSE file seen on the repository page."
+    licence_status: "stated by the README, attribution wording to confirm against the Admin Express terms"
+    downloaded: "2026-12-16"
+    coverage: "101 departments (mainland, Corsica, 5 overseas). Other overseas collectivities are not included."
+    use: "Base map of the national overview. A simplified copy is used for display only."
+    limits: "2018 boundaries, department level only. Never use the simplified copy to measure areas or distances."
+  - id: yolo11n_coco
+    name: "YOLO11n pretrained weights (COCO)"
+    producer: "Ultralytics"
+    url: "https://docs.ultralytics.com/models/yolo11/"
+    licence: "to verify"
+    licence_status: "to verify before any redistribution or commercial use"
+    downloaded: "2026-12-16"
+    coverage: "General objects (COCO), no fire or smoke knowledge."
+    use: "Starting point of the fine tuning of Model 1."
+    limits: "Our fine tuned weights are a derivative: check the licence terms before publishing them elsewhere."
+  - id: roboflow_dfire_train
+    name: "Roboflow hosted model dfire-train-kidwv/1 (optional comparison engine)"
+    producer: "Roboflow Universe, project fire-train/dfire-train-kidwv"
+    url: "https://universe.roboflow.com/fire-train/dfire-train-kidwv"
+    licence: "CC BY 4.0, as shown on the project page."
+    licence_status: "stated on the project page"
+    downloaded: "not downloaded (hosted API, requires an API key)"
+    coverage: "Unknown. The page gives no description of the data."
+    use: "Optional comparison only. It is not the project's model."
+    limits: "Weights unavailable, training data and metric protocol unknown, images are sent to a third party. Probably trained on D-Fire images, so a comparison on D-Fire is not reliable."
