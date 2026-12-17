@@ -55,18 +55,22 @@ CDS_LAND_COVER_DATASET_ID = "satellite-land-cover"
 
 
 def _worldcover_tile(lat: float, lon: float) -> str:
-    """ESA WorldCover tile name for a lat/lon, e.g. N42W003.
+    """Return the ESA WorldCover 3° tile containing a WGS84 point."""
 
-    Tiles are 3 deg x 3 deg. Latitude bands: N00-N84 (2 digits), S00-S84.
-    Longitude bands: E000-E357, W000-W357 (3 digits).
-    Bordeaux (44.84N, 0.58W) -> N42W003.
-    """
-    # Latitude: floor to nearest 3-degree band (2 digits)
+    # Latitude band
     lat_band = int(abs(lat) // 3) * 3
     lat_dir = "N" if lat >= 0 else "S"
-    # Longitude: ceil to nearest 3-degree band (so 0-3W -> W003, not W000)
-    lon_band = int(-(-abs(lon) // 3)) * 3  # ceiling division
-    lon_dir = "E" if lon >= 0 else "W"
+
+    # Longitude band:
+    # Eastern tiles use floor: 0–3°E -> E000
+    # Western tiles use ceil: 0–3°W -> W003
+    if lon >= 0:
+        lon_band = int(lon // 3) * 3
+        lon_dir = "E"
+    else:
+        lon_band = int(np.ceil(abs(lon) / 3)) * 3
+        lon_dir = "W"
+
     return f"{lat_dir}{lat_band:02d}{lon_dir}{lon_band:03d}"
 
 

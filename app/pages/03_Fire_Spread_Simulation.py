@@ -285,7 +285,7 @@ def _build_map(grid, ignition_rowcol, result):
 
 def main() -> None:
     st.set_page_config(page_title="Fire Spread Simulation", page_icon="🔥", layout="wide")
-    st.title("🔥 Fire Spread Simulation — Model 2")
+    st.title("Fire Spread Simulation")
     st.caption(
         "Click on the map of France to set the fire ignition point. Weather, fuel and terrain "
         "are fetched for the selected location. Run the simulation to see the simulated spread "
@@ -293,7 +293,7 @@ def main() -> None:
     )
 
     # ── Sidebar: dataset parameters ──────────────────────────────────
-    st.sidebar.header("📊 Dataset parameters (at ignition point)")
+    st.sidebar.header("Dataset parameters (at ignition point)")
     dp = st.session_state.dataset_params
     if dp is None:
         st.sidebar.info("Click on the map to load dataset parameters.")
@@ -320,7 +320,7 @@ def main() -> None:
     )
 
     # ── Sidebar: date selection ────────────────────────────────────────
-    st.sidebar.subheader("📅 Weather date")
+    st.sidebar.subheader("Weather date")
     selected_date = st.sidebar.date_input(
         "Select date (historical)", value=None, key="date_input",
         help="Leave empty for most recent available data",
@@ -340,7 +340,7 @@ def main() -> None:
     half_size_km = st.sidebar.slider("Area half-size (km)", 2, 20, 10, 1, key="area_input")
 
     # ── Interactive map (ignition point selection) ─────────────────────
-    st.subheader("🗺️ Step 1: Select ignition point on the map of France")
+    st.subheader("Step 1: Select ignition point on the map of France")
 
     if st.session_state.ignition_lonlat is None:
         st.session_state.ignition_lonlat = (2.5, 46.6)
@@ -410,10 +410,10 @@ def main() -> None:
             inputs.wind_speed_ms = wind_speed_ms
             inputs.wind_dir_deg = wind_dir_deg
             inputs.precip_mm_24h = precip_mm_24h
-            data_note = "✅ Real data: Open-Meteo weather + ESA WorldCover fuel + OpenTopoData terrain"
+            data_note = "Real data: Open-Meteo weather + ESA WorldCover fuel + OpenTopoData terrain"
             st.success(data_note)
         except Exception as exc:
-            st.error(f"❌ Real data unavailable for this location: {exc}")
+            st.error(f"Real data unavailable for this location: {exc}")
             st.error("Please select a different ignition point or check your internet connection.")
             return
 
@@ -435,7 +435,7 @@ def main() -> None:
 
     if result is not None and grid is not None and ignition is not None:
         # Metrics
-        st.subheader("📈 Simulation results")
+        st.subheader("Simulation results")
         c1, c2, c3 = st.columns(3)
         with c1:
             st.metric("+1 h area", f"{result.area_ha[1]:.2f} ha")
