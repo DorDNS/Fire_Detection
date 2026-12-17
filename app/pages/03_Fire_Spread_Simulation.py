@@ -2,8 +2,7 @@
 
 Interactive Streamlit page for Model 2:
 - Click on the map of France to set the fire ignition point
-- Select a date for historical weather (Open-Meteo) or use most recent available
-- Weather, fuel and terrain parameters update for the selected location
+- Weather, fuel and terrain parameters are fetched for the selected location
 - Run the simulation and watch the fire spread through time (+1 / +3 / +6 h)
 - Play / pause / reset animation controls with adjustable speed
 - Results stay on the map until you click Reset
@@ -22,7 +21,13 @@ from streamlit_folium import st_folium
 from src.contracts import HORIZONS_HOURS, NON_FUEL
 from src.models.spread import simulate, generate_inputs, SyntheticConfig
 from src.data.local_inputs import load_local_inputs
-from src.utils.geo import make_local_grid, to_wgs84
+from src.utils.geo import (
+    LocalGrid,
+    find_territory,
+    get_territory,
+    to_projected,
+    to_wgs84,
+)
 
 HORIZON_COLORS = {1: "#FF0000", 3: "#FF8C00", 6: "#FFD700"}  # red, orange, yellow
 FIRE_FRONT_COLOR = "#00FF00"  # green for live fire front
@@ -56,7 +61,6 @@ def fetch_weather(lat: float, lon: float, sel_date: date | None) -> dict:
             times = hourly.get("time", [])
             if not times:
                 return {"source": "open_meteo_era5", "error": "No data for this date"}
-            # Use the first (noon-ish) record of the day
             idx = 0
             return {
                 "source": "open_meteo_era5",
@@ -128,7 +132,6 @@ def fetch_fuel(lat: float, lon: float) -> dict:
         )
         import rasterio
         with rasterio.open(f"/vsicurl/{url}") as src:
-            import rasterio.warp
             x, y = src.index(lon, lat)
             val = src.read(1)[x, y]
         non_fuel = {50, 60, 70, 80}  # built-up, bare, snow, water
@@ -148,7 +151,7 @@ def fetch_fuel(lat: float, lon: float) -> dict:
 
 def _init_state() -> None:
     defaults = {
-        "ignition_lonlat": (2.5, 46.6),
+        "ignition_lonlat": None,   # None until user clicks the map
         "dataset_params": None,
         "simulation_result": None,
         "ignition_cell": None,
@@ -170,6 +173,29 @@ _init_state()
 #  HELPERS
 # ════════════════════════════════════════════════════════════════════════════
 
+def make_custom_grid(lon: float, lat: float, half_size_km: float, cell_size_m: float) -> LocalGrid:
+    """Build a local grid around (lon, lat) without the 50 m minimum cell size.
+
+    The demo needs finer cells (25 m) so the fire front can cross a cell in one
+    time step (ROS_base ~2 m/min × 10 min = 20 m). The 50 m minimum in
+    make_local_grid would prevent visible spread.
+    """
+    territory_id = find_territory(lon, lat) or "FR"
+    t = get_territory(territory_id)
+    cx, cy = to_projected(lon, lat, territory_id)
+    half_m = half_size_km * 1000.0
+    n = max(2, int(round(2 * half_m / cell_size_m)))
+    return LocalGrid(
+        territory_id=territory_id,
+        crs=t.crs_projected,
+        x_min=cx - n * cell_size_m / 2,
+        y_max=cy + n * cell_size_m / 2,
+        cell_size_m=float(cell_size_m),
+        n_rows=n,
+        n_cols=n,
+    )
+
+
 def _cell_to_lonlat(grid, row: int, col: int) -> tuple[float, float]:
     x, y = grid.cell_center(row, col)
     return to_wgs84(x, y, grid.territory_id)
@@ -187,13 +213,8 @@ def _find_ignition_cell(inputs) -> tuple[int, int] | None:
 def _active_mask_at_time(result, t: float) -> np.ndarray:
     """Return boolean mask of cells burning at time t (hours).
 
-    Cells are assigned a burn time based on the first horizon they appear in:
-      - affected[1]: burn at 1 h
-      - affected[3] \\ affected[1]: burn at 3 h
-      - affected[6] \\ affected[3]: burn at 6 h
-      - ignition cell: burn at 0 h
-
-    Between horizons we interpolate by revealing a fraction of the next batch.
+    Cells are revealed step by step between horizons so the fire front
+    advances like a video frame by frame.
     """
     m1 = result.affected[1]
     m3 = result.affected[3]
@@ -205,7 +226,13 @@ def _active_mask_at_time(result, t: float) -> np.ndarray:
     if t <= 0:
         return np.zeros_like(m1, dtype=bool)
     elif t < 1:
-        return np.zeros_like(m1, dtype=bool)  # ignition cell only (handled separately)
+        frac = t
+        mask = np.zeros_like(m1, dtype=bool)
+        rows, cols = np.where(m1)
+        if len(rows) > 0 and frac > 0:
+            n_show = max(1, int(len(rows) * frac))
+            mask[rows[:n_show], cols[:n_show]] = True
+        return mask
     elif t < 3:
         frac = (t - 1) / 2.0
         mask = m1.copy()
@@ -294,7 +321,7 @@ def main() -> None:
     st.set_page_config(page_title="Fire Spread Simulation", page_icon="🔥", layout="wide")
     st.title("🔥 Fire Spread Simulation — Model 2")
     st.caption(
-        "Click on the map of France to set the ignition point. Weather, fuel and terrain "
+        "Click on the map of France to set the fire ignition point. Weather, fuel and terrain "
         "are fetched for the selected location. Run the simulation and watch the fire "
         "spread through time with play / pause / reset controls."
     )
@@ -343,27 +370,6 @@ def main() -> None:
     )
     st.session_state.selected_date = selected_date
 
-    # Update dataset params when location or date changes
-    lon, lat = st.session_state.ignition_lonlat
-    need_fetch = (
-        dp is None
-        or abs(dp.get("lat", 999) - lat) > 0.001
-        or abs(dp.get("lon", 999) - lon) > 0.001
-        or dp.get("selected_date") != selected_date
-    )
-    if need_fetch:
-        with st.spinner("Fetching weather, fuel and terrain data..."):
-            weather = fetch_weather(lat, lon, selected_date)
-            terrain = fetch_terrain(lat, lon)
-            fuel = fetch_fuel(lat, lon)
-            st.session_state.dataset_params = {
-                "lat": lat, "lon": lon, "selected_date": selected_date,
-                "weather": weather, "terrain": terrain, "fuel": fuel,
-            }
-            st.session_state.simulation_result = None
-            st.session_state.time_step = 0.0
-            st.session_state.play = False
-
     # ── Sidebar: manual weather override ───────────────────────────────
     st.sidebar.subheader("Manual weather override")
     w = (dp or {}).get("weather", {})
@@ -373,7 +379,7 @@ def main() -> None:
     wind_dir_deg = st.sidebar.number_input("Wind direction FROM (°)", value=float(w.get("wind_dir_deg", 270.0)), step=1.0, min_value=0.0, max_value=359.0, key="wdir_input")
     precip_mm_24h = st.sidebar.number_input("Precipitation 24 h (mm)", value=float(w.get("precip_mm_24h", 0.0)), step=0.1, key="precip_input")
 
-    cell_size_m = st.sidebar.slider("Cell resolution (m)", 50, 1000, 50, 50, key="cell_input")
+    cell_size_m = st.sidebar.slider("Cell resolution (m)", 10, 500, 25, 10, key="cell_input")
     half_size_km = st.sidebar.slider("Area half-size (km)", 2, 20, 10, 1, key="area_input")
 
     # ── Sidebar: animation controls ────────────────────────────────────
@@ -395,6 +401,7 @@ def main() -> None:
         st.session_state.grid = None
         st.session_state.dataset_params = None
         st.session_state.selected_date = None
+        st.session_state.ignition_lonlat = None
         st.rerun()
 
     speed = st.sidebar.slider("Speed (×)", 0.1, 5.0, st.session_state.animation_speed, 0.1, key="speed_slider")
@@ -409,6 +416,11 @@ def main() -> None:
 
     # ── Interactive map ────────────────────────────────────────────────
     st.subheader("🗺️ Select ignition point on the map of France")
+
+    # Default centre of France if no ignition point yet
+    if st.session_state.ignition_lonlat is None:
+        st.session_state.ignition_lonlat = (2.5, 46.6)
+
     lon, lat = st.session_state.ignition_lonlat
 
     m = folium.Map(location=[lat, lon], zoom_start=6, tiles="OpenStreetMap")
@@ -420,7 +432,7 @@ def main() -> None:
 
     map_data = st_folium(m, width=700, height=500, returned_objects=["last_clicked"], key="ignition_map")
 
-    # Handle map click
+    # Handle map click — fetch data only when user clicks
     if map_data and map_data.get("last_clicked"):
         clicked = map_data["last_clicked"]
         new_lonlat = (float(clicked["lng"]), float(clicked["lat"]))
@@ -435,21 +447,39 @@ def main() -> None:
     lon, lat = st.session_state.ignition_lonlat
     st.info(f"**Ignition point:** {lat:.4f}°N, {lon:.4f}°E")
 
+    # Fetch dataset parameters when location changes (after map click)
+    if dp is None or abs(dp.get("lat", 999) - lat) > 0.001 or abs(dp.get("lon", 999) - lon) > 0.001 or dp.get("selected_date") != selected_date:
+        with st.spinner("Fetching weather, fuel and terrain data..."):
+            weather = fetch_weather(lat, lon, selected_date)
+            terrain = fetch_terrain(lat, lon)
+            fuel = fetch_fuel(lat, lon)
+            st.session_state.dataset_params = {
+                "lat": lat, "lon": lon, "selected_date": selected_date,
+                "weather": weather, "terrain": terrain, "fuel": fuel,
+            }
+            st.session_state.simulation_result = None
+            st.session_state.time_step = 0.0
+            st.session_state.play = False
+
     # ── Run simulation ─────────────────────────────────────────────────
     run_btn = st.sidebar.button("▶ Run simulation", type="primary", use_container_width=True)
 
     if run_btn:
-        grid = make_local_grid(lon, lat, half_size_km=half_size_km, cell_size_m=float(cell_size_m))
+        if st.session_state.dataset_params is None:
+            st.error("Please click on the map first to load dataset parameters.")
+            return
+
+        grid = make_custom_grid(lon, lat, half_size_km=half_size_km, cell_size_m=float(cell_size_m))
 
         dp = st.session_state.dataset_params
-        w = dp.get("weather", {}) if dp else {}
+        w = dp.get("weather", {})
 
         inputs = None
         data_note = ""
         try:
             start_time_utc = datetime.now(timezone.utc).isoformat()
             inputs = load_local_inputs(grid, start_time_utc)
-            # Override with user-selected values
+            # Override with user-selected / season values
             inputs.temperature_c = temperature_c
             inputs.relative_humidity_pct = relative_humidity_pct
             inputs.wind_speed_ms = wind_speed_ms
