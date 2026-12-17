@@ -30,7 +30,7 @@ with col_b:
     d_choice = st.selectbox("Department (zoom)", d_options)
     selected_department = None if d_choice == d_options[0] else d_choice.split(":")[0]
 
-st.pydeck_chart(national_map(selected_territory, selected_department), width="stretch")
+st.pydeck_chart(national_map(selected_territory, selected_department))
 st.caption("Department outlines: IGN Admin Express COG 2018 via gregoiredavid/france-geojson, simplified for display "
            "(about 200 m), not for measuring. Overseas departments are too small to see at national scale: "
            "choose them in the selectors above. Other overseas collectivities are not covered yet.")
@@ -38,17 +38,17 @@ st.caption("Department outlines: IGN Admin Express COG 2018 via gregoiredavid/fr
 col1, col2 = st.columns([1, 1])
 with col1:
     st.subheader("Territories and metric CRS")
-    st.dataframe(territories_table(), hide_index=True, width="stretch")
+    st.dataframe(territories_table(), hide_index=True)
     st.caption("All distances and areas of a territory are computed in its own projected CRS. "
                "Lambert-93 is never applied to overseas territories.")
     with st.expander("Departments by territory"):
         table = departments_table()
         if selected_territory:
             table = table[table["Territory"] == selected_territory]
-        st.dataframe(table, hide_index=True, width="stretch")
+        st.dataframe(table, hide_index=True)
 with col2:
     st.subheader("Data layer availability")
-    st.dataframe(availability_table(), width="stretch")
+    st.dataframe(availability_table())
     st.caption("'Not verified yet' means the layer has not been checked for this territory. "
                "It does not mean there is no data, and it does not mean there is no risk. "
                "Historical fire layers (BDIFF) are not loaded in this version.")
