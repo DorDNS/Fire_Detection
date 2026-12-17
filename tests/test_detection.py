@@ -116,3 +116,71 @@ def test_draw_detections_keeps_size_and_does_not_modify_input():
     det = {"class": "fire", "confidence": 0.9, "bbox_xyxy": [10, 10, 50, 50]}
     out = P.draw_detections(img, [det])
     assert out.size == img.size and img.tobytes() == before and out.tobytes() != before
+
+
+def test_finalize_copies_best_weights_and_counts_epochs(tmp_path, monkeypatch):
+    from argparse import Namespace
+
+    from src.models.detection.train import find_last_checkpoint, write_outputs
+
+    monkeypatch.chdir(tmp_path)
+    run = tmp_path / "runs" / "detect" / "runs" / "detection" / "myrun"
+    (run / "weights").mkdir(parents=True)
+    (run / "weights" / "best.pt").write_bytes(b"weights")
+    (run / "weights" / "last.pt").write_bytes(b"last")
+    (run / "results.csv").write_text("epoch,loss\n1,2\n2,1.5\n3,1.2\n")
+    a = Namespace(data="data/processed/x/dfire.yaml", model="yolo11n.pt", epochs=20, imgsz=416, batch=16, seed=42)
+    write_outputs(a, "n/a", find_last_checkpoint("myrun").parent.parent, interrupted=True)
+    info = json.loads((tmp_path / "models/detection/train_info.json").read_text())
+    assert (tmp_path / "models/detection/best.pt").read_bytes() == b"weights"
+    assert info["epochs_completed"] == 3 and info["stopped_early_by_user"] is True
+    assert "mAP" not in json.dumps(info)
+
+
+# ------------------------------------------------------------------ evaluate.py (pure functions)
+def test_iou_and_matching_with_class_confusion_fp_and_fn():
+    import numpy as np
+
+    from src.models.detection import evaluate as E
+
+    assert E.iou_matrix([[0, 0, 10, 10]], [[0, 0, 10, 10]])[0, 0] == pytest.approx(1.0)
+    assert E.iou_matrix([[0, 0, 10, 10]], [[20, 20, 30, 30]])[0, 0] == 0.0
+    gts = [(0, [0, 0, 10, 10]), (1, [20, 20, 30, 30]), (1, [100, 100, 120, 120])]
+    preds = [(0, 0.9, [0, 0, 10, 10]),        # correct smoke
+             (0, 0.8, [20, 20, 30, 30]),      # fire predicted as smoke: confusion
+             (1, 0.7, [50, 50, 60, 60])]      # nothing there: false positive
+    pairs = E.match(gts, preds)
+    assert (0, 0, 0.9) in pairs and (1, 0, 0.8) in pairs and (None, 1, 0.7) in pairs and (1, None, None) in pairs
+    cm = np.zeros((3, 3), int)
+    E.add_to_confusion(cm, pairs)
+    # rows = truth (smoke, fire, background), columns = prediction
+    assert cm.tolist() == [[1, 0, 0], [1, 0, 1], [0, 1, 0]]
+    prf = E.class_prf(cm)
+    assert prf["smoke"]["tp"] == 1 and prf["smoke"]["fp"] == 1 and prf["smoke"]["precision"] == 0.5
+    assert prf["fire"]["tp"] == 0 and prf["fire"]["fn"] == 2 and prf["fire"]["recall"] == 0.0
+
+
+def test_evaluate_threshold_image_level_and_thresholds_per_class():
+    from src.models.detection import evaluate as E
+
+    box = [0, 0, 10, 10]
+    records = [{"gts": [(1, box)], "preds": [(1, 0.6, box)]},        # fire found
+               {"gts": [(1, box)], "preds": [(1, 0.2, box)]},        # fire below threshold: missed
+               {"gts": [], "preds": [(0, 0.9, box)]},                # smoke false alarm
+               {"gts": [], "preds": []}]                             # empty and quiet
+    res = E.evaluate_threshold(records, {"smoke": 0.25, "fire": 0.25})
+    assert res["image_level"]["fire"] == {**res["image_level"]["fire"], "tp": 1, "fn": 1, "fp": 0, "tn": 2}
+    assert res["image_level"]["smoke"]["fp"] == 1
+    assert res["image_level"]["any"]["tp"] == 1 and res["image_level"]["any"]["fn"] == 1 and res["image_level"]["any"]["fp"] == 1
+    assert res["per_class"]["fire"]["recall"] == 0.5
+    low = E.evaluate_threshold(records, {"smoke": 0.25, "fire": 0.1})
+    assert low["per_class"]["fire"]["recall"] == 1.0
+
+
+def test_read_gt_converts_normalised_boxes(tmp_path):
+    from src.models.detection import evaluate as E
+
+    f = tmp_path / "a.txt"
+    f.write_text("1 0.5 0.5 0.2 0.4\n")
+    (c, b), = E.read_gt(f, 200, 100)
+    assert c == 1 and b == pytest.approx([80, 30, 120, 70])

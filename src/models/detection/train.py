@@ -7,6 +7,8 @@ Step 1, measure speed on a RANDOM sample with mosaic ON (about 3-5 minutes):
     python -m src.models.detection.train --data data/processed/dfire_small/dfire.yaml --speed-test
 Step 2, real training (keep the Mac plugged in and awake: caffeinate -i python -m ...):
     python -m src.models.detection.train --data data/processed/dfire_small/dfire.yaml
+Stop early with Ctrl+C, then keep the best weights so far:
+    python -m src.models.detection.train --finalize
 Resume after an interruption:
     python -m src.models.detection.train --data data/processed/dfire_small/dfire.yaml --resume
 
@@ -107,22 +109,37 @@ def train(a, device: str) -> None:
         model.train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, device=device,
                     workers=a.workers, cache=a.cache, patience=a.patience, project=str(PROJECT),
                     name=a.name, exist_ok=True, seed=a.seed)
-    save_dir = Path(model.trainer.save_dir)
+    write_outputs(a, device, Path(model.trainer.save_dir))
+
+
+def write_outputs(a, device: str, save_dir: Path, interrupted: bool = False) -> None:
+    """Copy best.pt to models/detection/ and write train_info.json (no metric is stored by hand)."""
+    try:
+        import ultralytics
+
+        uv = ultralytics.__version__
+    except ImportError:
+        uv = "unknown"
     best = save_dir / "weights" / "best.pt"
+    if not best.exists():
+        raise SystemExit(f"{best} not found")
     dest = Path("models/detection")
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copy2(best, dest / "best.pt")
+    results = save_dir / "results.csv"
+    epochs_done = max(0, sum(1 for _ in open(results)) - 1) if results.exists() else None
     manifest = Path(a.data).parent / "manifest.json"
     info = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "base_model": a.model, "epochs_requested": a.epochs, "imgsz": a.imgsz, "batch": a.batch,
-        "device": device, "seed": a.seed, "ultralytics_version": ultralytics.__version__,
+        "base_model": a.model, "epochs_requested": a.epochs, "epochs_completed": epochs_done,
+        "stopped_early_by_user": interrupted, "imgsz": a.imgsz, "batch": a.batch,
+        "device": device, "seed": a.seed, "ultralytics_version": uv,
         "classes": EXPECTED_NAMES, "run_dir": str(save_dir),
         "dataset_manifest": json.loads(manifest.read_text()) if manifest.exists() else None,
         "note": "Metrics are NOT stored here: run evaluate.py on the test split.",
     }
     (dest / "train_info.json").write_text(json.dumps(info, indent=2))
-    print(f"best weights copied to {dest / 'best.pt'} (from {best})")
+    print(f"best weights copied to {dest / 'best.pt'} (from {best}), epochs completed: {epochs_done}")
 
 
 def main() -> None:
@@ -142,10 +159,15 @@ def main() -> None:
     ap.add_argument("--speed-test", action="store_true")
     ap.add_argument("--speed-images", type=int, default=500)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--finalize", action="store_true",
+                    help="after a manual stop (Ctrl+C): copy the best weights found so far to models/detection/")
     a = ap.parse_args()
     if a.cache == "False":
         a.cache = False
 
+    if a.finalize:
+        write_outputs(a, "n/a", find_last_checkpoint(a.name).parent.parent, interrupted=True)
+        return
     images, cfg = check_dataset(Path(a.data))
     device = pick_device(a.device)
     print(f"train images: {len(images)} | device: {device}")
