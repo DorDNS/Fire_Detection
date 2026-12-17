@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-17T10:26:51+00:00",
+  "generated_utc": "2026-12-17T12:59:13+00:00",
   "unit": "department x year",
   "source": "data/reference/bdiff_department_year.csv",
   "score_type": "relative_susceptibility (rank, not a probability)",
@@ -17,122 +17,158 @@
   "per_year": {
     "2021": {
       "historical_frequency": {
+        "reliability_pairs": 0.8147577362161631,
         "spearman": 0.7876687389162683,
         "top10_overlap": 0.8,
         "top10_share_of_fires": 0.5994919559695173,
+        "mae_fires": 15.176209357652656,
         "n_departments": 97
       },
       "last_year": {
+        "reliability_pairs": 0.830409163181933,
         "spearman": 0.7873497373101392,
         "top10_overlap": 0.6,
         "top10_share_of_fires": 0.5436071126164268,
+        "mae_fires": 14.670103092783505,
         "n_departments": 97
       },
       "no_skill": {
+        "reliability_pairs": 0.5,
         "spearman": 0.0,
         "top10_overlap": 0.1,
         "top10_share_of_fires": 0.07366638441998306,
+        "mae_fires": 24.350515463917525,
         "n_departments": 97
       }
     },
     "2022": {
       "historical_frequency": {
+        "reliability_pairs": 0.7621557655832172,
         "spearman": 0.6784113439276034,
         "top10_overlap": 0.7,
         "top10_share_of_fires": 0.4189036769681931,
+        "mae_fires": 25.977816642120764,
         "n_departments": 97
       },
       "last_year": {
+        "reliability_pairs": 0.805053659738723,
         "spearman": 0.7599489931299248,
         "top10_overlap": 0.6,
         "top10_share_of_fires": 0.39138281073764947,
+        "mae_fires": 23.24742268041237,
         "n_departments": 97
       },
       "no_skill": {
+        "reliability_pairs": 0.5,
         "spearman": 0.0,
         "top10_overlap": 0.1,
         "top10_share_of_fires": 0.053237085495150015,
+        "mae_fires": 45.70103092783505,
         "n_departments": 97
       }
     },
     "2023": {
       "historical_frequency": {
+        "reliability_pairs": 0.8164909459970798,
         "spearman": 0.7905625410251973,
         "top10_overlap": 0.9,
         "top10_share_of_fires": 0.645413870246085,
+        "mae_fires": 13.51295734788761,
         "n_departments": 97
       },
       "last_year": {
+        "reliability_pairs": 0.7892263698821234,
         "spearman": 0.7254887980245295,
         "top10_overlap": 0.6,
         "top10_share_of_fires": 0.41946308724832215,
+        "mae_fires": 26.7319587628866,
         "n_departments": 97
       },
       "no_skill": {
+        "reliability_pairs": 0.5,
         "spearman": 0.0,
         "top10_overlap": 0.1,
         "top10_share_of_fires": 0.05630126771066368,
+        "mae_fires": 27.649484536082475,
         "n_departments": 97
       }
     },
     "2024": {
       "historical_frequency": {
+        "reliability_pairs": 0.7782600077217168,
         "spearman": 0.7069582400793661,
         "top10_overlap": 0.7,
         "top10_share_of_fires": 0.6686174103877103,
+        "mae_fires": 15.897121993127147,
         "n_departments": 97
       },
       "last_year": {
+        "reliability_pairs": 0.777589957646545,
         "spearman": 0.6836283284221922,
         "top10_overlap": 0.8,
         "top10_share_of_fires": 0.6744696415508412,
+        "mae_fires": 15.02061855670103,
         "n_departments": 97
       },
       "no_skill": {
+        "reliability_pairs": 0.5,
         "spearman": 0.0,
         "top10_overlap": 0.1,
         "top10_share_of_fires": 0.04974396488661302,
+        "mae_fires": 14.092783505154639,
         "n_departments": 97
       }
     },
     "2025": {
       "historical_frequency": {
+        "reliability_pairs": 0.811013302018746,
         "spearman": 0.7993033802037018,
         "top10_overlap": 0.9,
         "top10_share_of_fires": 0.4982276486805829,
+        "mae_fires": 14.107146276850404,
         "n_departments": 97
       },
       "last_year": {
+        "reliability_pairs": 0.778160624660182,
         "spearman": 0.6953081248219706,
         "top10_overlap": 0.6,
         "top10_share_of_fires": 0.4005513981882631,
+        "mae_fires": 14.639175257731958,
         "n_departments": 97
       },
       "no_skill": {
+        "reliability_pairs": 0.5,
         "spearman": 0.0,
         "top10_overlap": 0.0,
         "top10_share_of_fires": 0.05001969279243797,
+        "mae_fires": 26.175257731958762,
         "n_departments": 97
       }
     }
   },
   "mean": {
     "historical_frequency": {
+      "reliability_pairs": 0.7965355515073845,
       "spearman": 0.7525808488304274,
       "top10_overlap": 0.7999999999999999,
       "top10_share_of_fires": 0.5661309124504177,
+      "mae_fires": 16.934250323527714,
       "n_departments": 97.0
     },
     "last_year": {
+      "reliability_pairs": 0.7960879550219013,
       "spearman": 0.7303447963417513,
       "top10_overlap": 0.6399999999999999,
       "top10_share_of_fires": 0.4858948100683005,
+      "mae_fires": 18.861855670103093,
       "n_departments": 97.0
     },
     "no_skill": {
+      "reliability_pairs": 0.5,
       "spearman": 0.0,
       "top10_overlap": 0.08,
       "top10_share_of_fires": 0.05659367906096955,
+      "mae_fires": 27.59381443298969,
       "n_departments": 97.0
     }
   },
@@ -817,5 +853,888 @@
       "rank": 96,
       "relative_susceptibility_percentile": 0.015
     }
-  ]
+  ],
+  "horizon_metrics": {
+    "1": {
+      "historical_frequency": {
+        "reliability_pairs": 0.7965355515073845,
+        "spearman": 0.7525808488304274,
+        "top10_overlap": 0.7999999999999999,
+        "top10_share_of_fires": 0.5661309124504177,
+        "mae_fires": 16.934250323527714,
+        "n_departments": 97.0
+      },
+      "no_skill": {
+        "reliability_pairs": 0.5,
+        "spearman": 0.0,
+        "top10_overlap": 0.08,
+        "top10_share_of_fires": 0.05659367906096955,
+        "mae_fires": 27.59381443298969,
+        "n_departments": 97.0
+      }
+    },
+    "2": {
+      "historical_frequency": {
+        "reliability_pairs": 0.7893866229430145,
+        "spearman": 0.7377418060355374,
+        "top10_overlap": 0.7999999999999999,
+        "top10_share_of_fires": 0.5661309124504177,
+        "mae_fires": 17.35093709807476,
+        "n_departments": 97.0
+      },
+      "no_skill": {
+        "reliability_pairs": 0.5,
+        "spearman": 0.0,
+        "top10_overlap": 0.08,
+        "top10_share_of_fires": 0.05659367906096955,
+        "mae_fires": 27.59381443298969,
+        "n_departments": 97.0
+      }
+    },
+    "3": {
+      "historical_frequency": {
+        "reliability_pairs": 0.7786082042855303,
+        "spearman": 0.7159653909079693,
+        "top10_overlap": 0.7999999999999999,
+        "top10_share_of_fires": 0.5661309124504177,
+        "mae_fires": 17.80046283663779,
+        "n_departments": 97.0
+      },
+      "no_skill": {
+        "reliability_pairs": 0.5,
+        "spearman": 0.0,
+        "top10_overlap": 0.08,
+        "top10_share_of_fires": 0.05659367906096955,
+        "mae_fires": 27.59381443298969,
+        "n_departments": 97.0
+      }
+    },
+    "4": {
+      "historical_frequency": {
+        "reliability_pairs": 0.7678982402841041,
+        "spearman": 0.6953664850394354,
+        "top10_overlap": 0.7999999999999999,
+        "top10_share_of_fires": 0.5661309124504177,
+        "mae_fires": 18.37219305608481,
+        "n_departments": 97.0
+      },
+      "no_skill": {
+        "reliability_pairs": 0.5,
+        "spearman": 0.0,
+        "top10_overlap": 0.08,
+        "top10_share_of_fires": 0.05659367906096955,
+        "mae_fires": 27.59381443298969,
+        "n_departments": 97.0
+      }
+    },
+    "5": {
+      "historical_frequency": {
+        "reliability_pairs": 0.7607058406171338,
+        "spearman": 0.6802274293213972,
+        "top10_overlap": 0.7999999999999999,
+        "top10_share_of_fires": 0.5661309124504177,
+        "mae_fires": 18.660283107499602,
+        "n_departments": 97.0
+      },
+      "no_skill": {
+        "reliability_pairs": 0.5,
+        "spearman": 0.0,
+        "top10_overlap": 0.08,
+        "top10_share_of_fires": 0.05659367906096955,
+        "mae_fires": 27.59381443298969,
+        "n_departments": 97.0
+      }
+    }
+  },
+  "forecast": {
+    "last_observed_year": 2025,
+    "years": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "national_expected_fires": 2640.0,
+    "national_p10": 1805.0,
+    "national_p90": 3245.0,
+    "departments": [
+      {
+        "department": "2B",
+        "expected_fires": 249.6,
+        "usual_low_p10": 116.0,
+        "usual_high_p90": 405.0,
+        "rank": 1,
+        "relative_susceptibility_percentile": 1.0
+      },
+      {
+        "department": "2A",
+        "expected_fires": 234.7,
+        "usual_low_p10": 109.0,
+        "usual_high_p90": 381.0,
+        "rank": 2,
+        "relative_susceptibility_percentile": 0.99
+      },
+      {
+        "department": "13",
+        "expected_fires": 215.1,
+        "usual_low_p10": 120.0,
+        "usual_high_p90": 305.0,
+        "rank": 3,
+        "relative_susceptibility_percentile": 0.979
+      },
+      {
+        "department": "33",
+        "expected_fires": 177.8,
+        "usual_low_p10": 78.0,
+        "usual_high_p90": 318.0,
+        "rank": 4,
+        "relative_susceptibility_percentile": 0.969
+      },
+      {
+        "department": "34",
+        "expected_fires": 161.6,
+        "usual_low_p10": 127.0,
+        "usual_high_p90": 208.0,
+        "rank": 5,
+        "relative_susceptibility_percentile": 0.959
+      },
+      {
+        "department": "11",
+        "expected_fires": 160.7,
+        "usual_low_p10": 91.0,
+        "usual_high_p90": 223.0,
+        "rank": 6,
+        "relative_susceptibility_percentile": 0.948
+      },
+      {
+        "department": "83",
+        "expected_fires": 134.2,
+        "usual_low_p10": 51.0,
+        "usual_high_p90": 264.0,
+        "rank": 7,
+        "relative_susceptibility_percentile": 0.938
+      },
+      {
+        "department": "66",
+        "expected_fires": 96.7,
+        "usual_low_p10": 47.0,
+        "usual_high_p90": 142.0,
+        "rank": 8,
+        "relative_susceptibility_percentile": 0.928
+      },
+      {
+        "department": "40",
+        "expected_fires": 95.2,
+        "usual_low_p10": 42.0,
+        "usual_high_p90": 148.0,
+        "rank": 9,
+        "relative_susceptibility_percentile": 0.918
+      },
+      {
+        "department": "06",
+        "expected_fires": 95.0,
+        "usual_low_p10": 54.0,
+        "usual_high_p90": 142.0,
+        "rank": 10,
+        "relative_susceptibility_percentile": 0.907
+      },
+      {
+        "department": "07",
+        "expected_fires": 80.4,
+        "usual_low_p10": 37.0,
+        "usual_high_p90": 116.0,
+        "rank": 11,
+        "relative_susceptibility_percentile": 0.897
+      },
+      {
+        "department": "30",
+        "expected_fires": 67.3,
+        "usual_low_p10": 33.0,
+        "usual_high_p90": 103.0,
+        "rank": 12,
+        "relative_susceptibility_percentile": 0.887
+      },
+      {
+        "department": "974",
+        "expected_fires": 54.8,
+        "usual_low_p10": 6.0,
+        "usual_high_p90": 130.0,
+        "rank": 13,
+        "relative_susceptibility_percentile": 0.876
+      },
+      {
+        "department": "24",
+        "expected_fires": 53.6,
+        "usual_low_p10": 20.0,
+        "usual_high_p90": 101.0,
+        "rank": 14,
+        "relative_susceptibility_percentile": 0.866
+      },
+      {
+        "department": "46",
+        "expected_fires": 51.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 99.0,
+        "rank": 15,
+        "relative_susceptibility_percentile": 0.856
+      },
+      {
+        "department": "48",
+        "expected_fires": 49.2,
+        "usual_low_p10": 30.0,
+        "usual_high_p90": 66.0,
+        "rank": 16,
+        "relative_susceptibility_percentile": 0.845
+      },
+      {
+        "department": "04",
+        "expected_fires": 47.0,
+        "usual_low_p10": 24.0,
+        "usual_high_p90": 73.0,
+        "rank": 17,
+        "relative_susceptibility_percentile": 0.835
+      },
+      {
+        "department": "38",
+        "expected_fires": 36.4,
+        "usual_low_p10": 1.0,
+        "usual_high_p90": 109.0,
+        "rank": 18,
+        "relative_susceptibility_percentile": 0.825
+      },
+      {
+        "department": "84",
+        "expected_fires": 33.6,
+        "usual_low_p10": 13.0,
+        "usual_high_p90": 55.0,
+        "rank": 19,
+        "relative_susceptibility_percentile": 0.814
+      },
+      {
+        "department": "72",
+        "expected_fires": 33.0,
+        "usual_low_p10": 2.0,
+        "usual_high_p90": 78.0,
+        "rank": 20,
+        "relative_susceptibility_percentile": 0.804
+      },
+      {
+        "department": "17",
+        "expected_fires": 32.8,
+        "usual_low_p10": 16.0,
+        "usual_high_p90": 55.0,
+        "rank": 21,
+        "relative_susceptibility_percentile": 0.794
+      },
+      {
+        "department": "12",
+        "expected_fires": 26.8,
+        "usual_low_p10": 2.0,
+        "usual_high_p90": 63.0,
+        "rank": 22,
+        "relative_susceptibility_percentile": 0.784
+      },
+      {
+        "department": "26",
+        "expected_fires": 24.4,
+        "usual_low_p10": 11.0,
+        "usual_high_p90": 42.0,
+        "rank": 23,
+        "relative_susceptibility_percentile": 0.768
+      },
+      {
+        "department": "47",
+        "expected_fires": 24.4,
+        "usual_low_p10": 10.0,
+        "usual_high_p90": 38.0,
+        "rank": 23,
+        "relative_susceptibility_percentile": 0.768
+      },
+      {
+        "department": "15",
+        "expected_fires": 21.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 44.0,
+        "rank": 25,
+        "relative_susceptibility_percentile": 0.753
+      },
+      {
+        "department": "41",
+        "expected_fires": 19.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 61.0,
+        "rank": 26,
+        "relative_susceptibility_percentile": 0.742
+      },
+      {
+        "department": "88",
+        "expected_fires": 18.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 57.0,
+        "rank": 27,
+        "relative_susceptibility_percentile": 0.732
+      },
+      {
+        "department": "16",
+        "expected_fires": 18.3,
+        "usual_low_p10": 4.0,
+        "usual_high_p90": 48.0,
+        "rank": 28,
+        "relative_susceptibility_percentile": 0.722
+      },
+      {
+        "department": "56",
+        "expected_fires": 16.6,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 50.0,
+        "rank": 29,
+        "relative_susceptibility_percentile": 0.711
+      },
+      {
+        "department": "77",
+        "expected_fires": 14.6,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 37.0,
+        "rank": 30,
+        "relative_susceptibility_percentile": 0.696
+      },
+      {
+        "department": "05",
+        "expected_fires": 14.6,
+        "usual_low_p10": 3.0,
+        "usual_high_p90": 36.0,
+        "rank": 30,
+        "relative_susceptibility_percentile": 0.696
+      },
+      {
+        "department": "65",
+        "expected_fires": 13.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 27.0,
+        "rank": 32,
+        "relative_susceptibility_percentile": 0.68
+      },
+      {
+        "department": "64",
+        "expected_fires": 11.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 25.0,
+        "rank": 33,
+        "relative_susceptibility_percentile": 0.67
+      },
+      {
+        "department": "71",
+        "expected_fires": 11.4,
+        "usual_low_p10": 1.0,
+        "usual_high_p90": 33.0,
+        "rank": 34,
+        "relative_susceptibility_percentile": 0.66
+      },
+      {
+        "department": "61",
+        "expected_fires": 11.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 5.0,
+        "rank": 35,
+        "relative_susceptibility_percentile": 0.649
+      },
+      {
+        "department": "19",
+        "expected_fires": 11.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 22.0,
+        "rank": 36,
+        "relative_susceptibility_percentile": 0.639
+      },
+      {
+        "department": "86",
+        "expected_fires": 10.6,
+        "usual_low_p10": 2.0,
+        "usual_high_p90": 27.0,
+        "rank": 37,
+        "relative_susceptibility_percentile": 0.629
+      },
+      {
+        "department": "976",
+        "expected_fires": 9.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 6.0,
+        "rank": 38,
+        "relative_susceptibility_percentile": 0.619
+      },
+      {
+        "department": "43",
+        "expected_fires": 9.7,
+        "usual_low_p10": 1.0,
+        "usual_high_p90": 22.0,
+        "rank": 39,
+        "relative_susceptibility_percentile": 0.608
+      },
+      {
+        "department": "74",
+        "expected_fires": 9.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 28.0,
+        "rank": 40,
+        "relative_susceptibility_percentile": 0.593
+      },
+      {
+        "department": "29",
+        "expected_fires": 9.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 14.0,
+        "rank": 40,
+        "relative_susceptibility_percentile": 0.593
+      },
+      {
+        "department": "63",
+        "expected_fires": 9.3,
+        "usual_low_p10": 2.0,
+        "usual_high_p90": 16.0,
+        "rank": 42,
+        "relative_susceptibility_percentile": 0.577
+      },
+      {
+        "department": "81",
+        "expected_fires": 8.8,
+        "usual_low_p10": 2.0,
+        "usual_high_p90": 17.0,
+        "rank": 43,
+        "relative_susceptibility_percentile": 0.567
+      },
+      {
+        "department": "45",
+        "expected_fires": 8.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 15.0,
+        "rank": 44,
+        "relative_susceptibility_percentile": 0.557
+      },
+      {
+        "department": "87",
+        "expected_fires": 7.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 31.0,
+        "rank": 45,
+        "relative_susceptibility_percentile": 0.546
+      },
+      {
+        "department": "35",
+        "expected_fires": 7.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 20.0,
+        "rank": 46,
+        "relative_susceptibility_percentile": 0.536
+      },
+      {
+        "department": "09",
+        "expected_fires": 7.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 12.0,
+        "rank": 47,
+        "relative_susceptibility_percentile": 0.526
+      },
+      {
+        "department": "28",
+        "expected_fires": 6.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 16.0,
+        "rank": 48,
+        "relative_susceptibility_percentile": 0.51
+      },
+      {
+        "department": "21",
+        "expected_fires": 6.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 17.0,
+        "rank": 48,
+        "relative_susceptibility_percentile": 0.51
+      },
+      {
+        "department": "39",
+        "expected_fires": 5.7,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 17.0,
+        "rank": 50,
+        "relative_susceptibility_percentile": 0.495
+      },
+      {
+        "department": "27",
+        "expected_fires": 5.5,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 12.0,
+        "rank": 51,
+        "relative_susceptibility_percentile": 0.485
+      },
+      {
+        "department": "31",
+        "expected_fires": 4.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 11.0,
+        "rank": 52,
+        "relative_susceptibility_percentile": 0.469
+      },
+      {
+        "department": "49",
+        "expected_fires": 4.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 21.0,
+        "rank": 52,
+        "relative_susceptibility_percentile": 0.469
+      },
+      {
+        "department": "972",
+        "expected_fires": 4.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 15.0,
+        "rank": 54,
+        "relative_susceptibility_percentile": 0.448
+      },
+      {
+        "department": "67",
+        "expected_fires": 4.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 12.0,
+        "rank": 54,
+        "relative_susceptibility_percentile": 0.448
+      },
+      {
+        "department": "37",
+        "expected_fires": 4.1,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 13.0,
+        "rank": 56,
+        "relative_susceptibility_percentile": 0.428
+      },
+      {
+        "department": "18",
+        "expected_fires": 4.1,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 11.0,
+        "rank": 56,
+        "relative_susceptibility_percentile": 0.428
+      },
+      {
+        "department": "58",
+        "expected_fires": 3.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 9.0,
+        "rank": 58,
+        "relative_susceptibility_percentile": 0.412
+      },
+      {
+        "department": "89",
+        "expected_fires": 3.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 7.0,
+        "rank": 59,
+        "relative_susceptibility_percentile": 0.392
+      },
+      {
+        "department": "32",
+        "expected_fires": 3.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 8.0,
+        "rank": 59,
+        "relative_susceptibility_percentile": 0.392
+      },
+      {
+        "department": "68",
+        "expected_fires": 3.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 8.0,
+        "rank": 59,
+        "relative_susceptibility_percentile": 0.392
+      },
+      {
+        "department": "85",
+        "expected_fires": 3.6,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 12.0,
+        "rank": 62,
+        "relative_susceptibility_percentile": 0.371
+      },
+      {
+        "department": "23",
+        "expected_fires": 3.5,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 10.0,
+        "rank": 63,
+        "relative_susceptibility_percentile": 0.361
+      },
+      {
+        "department": "01",
+        "expected_fires": 3.3,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 12.0,
+        "rank": 64,
+        "relative_susceptibility_percentile": 0.345
+      },
+      {
+        "department": "82",
+        "expected_fires": 3.3,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 8.0,
+        "rank": 64,
+        "relative_susceptibility_percentile": 0.345
+      },
+      {
+        "department": "08",
+        "expected_fires": 3.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 10.0,
+        "rank": 66,
+        "relative_susceptibility_percentile": 0.33
+      },
+      {
+        "department": "69",
+        "expected_fires": 3.1,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 5.0,
+        "rank": 67,
+        "relative_susceptibility_percentile": 0.32
+      },
+      {
+        "department": "42",
+        "expected_fires": 2.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 7.0,
+        "rank": 68,
+        "relative_susceptibility_percentile": 0.304
+      },
+      {
+        "department": "70",
+        "expected_fires": 2.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 3.0,
+        "rank": 68,
+        "relative_susceptibility_percentile": 0.304
+      },
+      {
+        "department": "50",
+        "expected_fires": 2.5,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 3.0,
+        "rank": 70,
+        "relative_susceptibility_percentile": 0.289
+      },
+      {
+        "department": "36",
+        "expected_fires": 2.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 7.0,
+        "rank": 71,
+        "relative_susceptibility_percentile": 0.268
+      },
+      {
+        "department": "73",
+        "expected_fires": 2.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 6.0,
+        "rank": 71,
+        "relative_susceptibility_percentile": 0.268
+      },
+      {
+        "department": "60",
+        "expected_fires": 2.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 4.0,
+        "rank": 71,
+        "relative_susceptibility_percentile": 0.268
+      },
+      {
+        "department": "76",
+        "expected_fires": 2.3,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 10.0,
+        "rank": 74,
+        "relative_susceptibility_percentile": 0.247
+      },
+      {
+        "department": "90",
+        "expected_fires": 2.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 7.0,
+        "rank": 75,
+        "relative_susceptibility_percentile": 0.237
+      },
+      {
+        "department": "91",
+        "expected_fires": 2.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 6.0,
+        "rank": 76,
+        "relative_susceptibility_percentile": 0.216
+      },
+      {
+        "department": "44",
+        "expected_fires": 2.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 3.0,
+        "rank": 76,
+        "relative_susceptibility_percentile": 0.216
+      },
+      {
+        "department": "57",
+        "expected_fires": 2.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 5.0,
+        "rank": 76,
+        "relative_susceptibility_percentile": 0.216
+      },
+      {
+        "department": "25",
+        "expected_fires": 1.6,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 2.0,
+        "rank": 79,
+        "relative_susceptibility_percentile": 0.191
+      },
+      {
+        "department": "79",
+        "expected_fires": 1.6,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 4.0,
+        "rank": 79,
+        "relative_susceptibility_percentile": 0.191
+      },
+      {
+        "department": "03",
+        "expected_fires": 1.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 4.0,
+        "rank": 81,
+        "relative_susceptibility_percentile": 0.175
+      },
+      {
+        "department": "54",
+        "expected_fires": 1.3,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 4.0,
+        "rank": 82,
+        "relative_susceptibility_percentile": 0.165
+      },
+      {
+        "department": "10",
+        "expected_fires": 1.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 3.0,
+        "rank": 83,
+        "relative_susceptibility_percentile": 0.144
+      },
+      {
+        "department": "52",
+        "expected_fires": 1.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 4.0,
+        "rank": 83,
+        "relative_susceptibility_percentile": 0.144
+      },
+      {
+        "department": "55",
+        "expected_fires": 1.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 5.0,
+        "rank": 83,
+        "relative_susceptibility_percentile": 0.144
+      },
+      {
+        "department": "14",
+        "expected_fires": 1.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 4.0,
+        "rank": 86,
+        "relative_susceptibility_percentile": 0.124
+      },
+      {
+        "department": "02",
+        "expected_fires": 0.9,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 2.0,
+        "rank": 87,
+        "relative_susceptibility_percentile": 0.113
+      },
+      {
+        "department": "22",
+        "expected_fires": 0.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 2.0,
+        "rank": 88,
+        "relative_susceptibility_percentile": 0.093
+      },
+      {
+        "department": "53",
+        "expected_fires": 0.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 2.0,
+        "rank": 88,
+        "relative_susceptibility_percentile": 0.093
+      },
+      {
+        "department": "59",
+        "expected_fires": 0.8,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 2.0,
+        "rank": 88,
+        "relative_susceptibility_percentile": 0.093
+      },
+      {
+        "department": "95",
+        "expected_fires": 0.4,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 1.0,
+        "rank": 91,
+        "relative_susceptibility_percentile": 0.072
+      },
+      {
+        "department": "80",
+        "expected_fires": 0.3,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 0.0,
+        "rank": 92,
+        "relative_susceptibility_percentile": 0.062
+      },
+      {
+        "department": "62",
+        "expected_fires": 0.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 1.0,
+        "rank": 93,
+        "relative_susceptibility_percentile": 0.041
+      },
+      {
+        "department": "51",
+        "expected_fires": 0.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 1.0,
+        "rank": 93,
+        "relative_susceptibility_percentile": 0.041
+      },
+      {
+        "department": "78",
+        "expected_fires": 0.2,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 1.0,
+        "rank": 93,
+        "relative_susceptibility_percentile": 0.041
+      },
+      {
+        "department": "94",
+        "expected_fires": 0.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 0.0,
+        "rank": 96,
+        "relative_susceptibility_percentile": 0.015
+      },
+      {
+        "department": "971",
+        "expected_fires": 0.0,
+        "usual_low_p10": 0.0,
+        "usual_high_p90": 0.0,
+        "rank": 96,
+        "relative_susceptibility_percentile": 0.015
+      }
+    ]
+  }
 }

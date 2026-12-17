@@ -49,3 +49,31 @@ def test_susceptibility_is_a_rank_not_a_probability():
     assert next_year == 2021
     assert scores["rank"].min() == 1 and scores["relative_susceptibility_percentile"].max() == 1.0
     assert "probability" not in " ".join(scores.columns)
+
+
+def test_horizon_validation_never_sees_the_test_year_or_after():
+    s = _summary()
+    h = train.evaluate_horizons(s, test_years=3, max_horizon=3)
+    assert set(h) == {1, 2, 3}
+    changed = s.copy()
+    changed.loc[changed["year"] >= 2018, "n_fires"] = 10_000  # tampering with test years must not change 3-year-ahead scores' inputs
+    table = train._table(changed)
+    assert train.scores_for_year(table, 2018)["historical_frequency"].equals(
+        train.scores_for_year(train._table(s), 2018)["historical_frequency"])
+    assert h[1]["historical_frequency"]["spearman"] > h[1]["no_skill"]["spearman"]
+
+
+def test_forecast_covers_next_five_years_with_ranges():
+    fc = train.forecast(_summary())
+    assert fc["years"] == [2021, 2022, 2023, 2024, 2025]
+    d = pd.DataFrame(fc["departments"])
+    assert (d["usual_low_p10"] <= d["usual_high_p90"]).all() and (d["expected_fires"] >= 0).all()
+    assert d["rank"].min() == 1
+    assert fc["national_p10"] <= fc["national_expected_fires"] <= fc["national_p90"]
+
+
+def test_reliability_is_share_of_pairs_in_right_order():
+    actual = pd.Series([10.0, 5.0, 1.0, 0.0], index=list("abcd"))
+    assert train._metrics(actual * 2, actual, k=2)["reliability_pairs"] == 1.0
+    assert train._metrics(-actual, actual, k=2)["reliability_pairs"] == 0.0
+    assert train._metrics(pd.Series(0.0, index=actual.index), actual, k=2)["reliability_pairs"] == 0.5
