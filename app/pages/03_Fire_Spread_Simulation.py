@@ -373,7 +373,7 @@ def main() -> None:
     wind_dir_deg = st.sidebar.number_input("Wind direction FROM (°)", value=float(w.get("wind_dir_deg", 270.0)), step=1.0, min_value=0.0, max_value=359.0, key="wdir_input")
     precip_mm_24h = st.sidebar.number_input("Precipitation 24 h (mm)", value=float(w.get("precip_mm_24h", 0.0)), step=0.1, key="precip_input")
 
-    cell_size_m = st.sidebar.slider("Cell resolution (m)", 50, 1000, 250, 50, key="cell_input")
+    cell_size_m = st.sidebar.slider("Cell resolution (m)", 50, 1000, 50, 50, key="cell_input")
     half_size_km = st.sidebar.slider("Area half-size (km)", 2, 20, 10, 1, key="area_input")
 
     # ── Sidebar: animation controls ────────────────────────────────────
@@ -403,7 +403,9 @@ def main() -> None:
     time_step = st.sidebar.slider(
         "Time (h)", 0.0, 6.0, st.session_state.time_step, 0.1, key="time_slider",
     )
-    st.session_state.time_step = time_step
+    # Only update session state from slider when not playing (play overrides it)
+    if not st.session_state.play:
+        st.session_state.time_step = time_step
 
     # ── Interactive map ────────────────────────────────────────────────
     st.subheader("🗺️ Select ignition point on the map of France")
