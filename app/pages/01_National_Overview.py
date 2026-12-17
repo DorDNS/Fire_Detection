@@ -34,13 +34,10 @@ with col_b:
     d_choice = st.selectbox("Department (zoom)", d_options)
     selected_department = None if d_choice == d_options[0] else d_choice.split(":")[0]
 
-LAYERS = ["Departments and territories", "Historical fires (BDIFF)"]
-layer = st.radio("Map layer", LAYERS, horizontal=True, key="map_layer")
-history = load_summary() if layer == LAYERS[1] else None
+st.subheader("Historical forest fires (BDIFF)")
+history = load_summary()
 
-if layer == LAYERS[0]:
-    st.pydeck_chart(national_map(selected_territory, selected_department))
-elif history is None:
+if history is None:
     st.info("Historical fires are not built yet. Put the BDIFF exports in data/raw/bdiff/ and run: "
             "python -m src.history.bdiff")
     st.pydeck_chart(national_map(selected_territory, selected_department))
@@ -131,4 +128,4 @@ with col2:
     st.dataframe(availability_table())
     st.caption("'Not verified yet' means the layer has not been checked for this territory. "
                "It does not mean there is no data, and it does not mean there is no risk. "
-               "Historical fires: choose the 'Historical fires (BDIFF)' map layer above.")
+               "Historical fires: see the map above.")

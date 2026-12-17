@@ -89,7 +89,6 @@ def test_overview_historical_layer_and_susceptibility_page():
     if bdiff.load_summary() is None:
         pytest.skip("summary not built")
     at = AppTest.from_file(str(bdiff.ROOT / "app/pages/01_National_Overview.py"), default_timeout=60).run()
-    at.radio(key="map_layer").set_value("Historical fires (BDIFF)").run()
     at.radio(key="bdiff_metric").set_value("Burned area (ha)").run()
     at.slider(key="bdiff_years").set_value((2010, 2012)).run()
     at.selectbox[0].select("COR: Corsica").run()
@@ -101,7 +100,10 @@ def test_overview_historical_layer_and_susceptibility_page():
     assert any(m.value.startswith("**2022**") for m in at.markdown)
     page4 = AppTest.from_file(str(bdiff.ROOT / "app/pages/04_Ignition_Susceptibility.py"), default_timeout=60).run()
     assert not page4.exception
-    assert len(page4.get("deck_gl_json_chart")) == 2  # predicted and observed side by side
+    assert len(page4.get("deck_gl_json_chart")) == 1  # observed fires only up to the last observed year
     last = page4.slider(key="ign_year").max
     page4.slider(key="ign_year").set_value(last).run()
-    assert not page4.exception and any("nothing observed yet" in m.value for m in page4.markdown)
+    assert not page4.exception and any("prediction only" in m.value for m in page4.markdown)
+    assert len(page4.get("deck_gl_json_chart")) == 1  # predictions only after the last observed year
+    page4.slider(key="ign_year").set_value(page4.slider(key="ign_year").min).run()
+    assert not page4.exception and any("fires actually reported" in m.value for m in page4.markdown)
