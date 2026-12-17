@@ -4,13 +4,14 @@ Interactive Streamlit page for Model 2:
 - Click on the map of France to set the fire ignition point
 - Weather, fuel and terrain parameters are fetched for the selected location
 - Run the simulation and watch the fire spread through time (+1 / +3 / +6 h)
-- Play / pause / reset animation controls with adjustable speed
+- Video-style animation controls above the map: play / pause / reset / speed / time scrubber
 - Results stay on the map until you click Reset
 """
 from __future__ import annotations
 
 from datetime import datetime, date, timezone
 import time as _time
+import random
 
 import folium
 import numpy as np
@@ -38,11 +39,7 @@ FIRE_FRONT_COLOR = "#00FF00"  # green for live fire front
 # ════════════════════════════════════════════════════════════════════════════
 
 def fetch_weather(lat: float, lon: float, sel_date: date | None) -> dict:
-    """Fetch weather from Open-Meteo.
-
-    If sel_date is given, fetch hourly data for that date (historical).
-    Otherwise, fetch the most recent/current weather available.
-    """
+    """Fetch weather from Open-Meteo."""
     try:
         if sel_date is not None:
             date_str = sel_date.isoformat()
@@ -61,7 +58,7 @@ def fetch_weather(lat: float, lon: float, sel_date: date | None) -> dict:
             times = hourly.get("time", [])
             if not times:
                 return {"source": "open_meteo_era5", "error": "No data for this date"}
-            idx = 0
+            idx = len(times) // 2  # middle of day
             return {
                 "source": "open_meteo_era5",
                 "date": date_str,
@@ -99,7 +96,7 @@ def fetch_weather(lat: float, lon: float, sel_date: date | None) -> dict:
 
 
 def fetch_terrain(lat: float, lon: float) -> dict:
-    """Fetch elevation from OpenTopoData SRTM30m for a location."""
+    """Fetch elevation from OpenTopoData SRTM30m."""
     try:
         r = requests.get(
             "https://api.opentopodata.org/v1/srtm30m",
@@ -119,7 +116,7 @@ def fetch_terrain(lat: float, lon: float) -> dict:
 
 
 def fetch_fuel(lat: float, lon: float) -> dict:
-    """Fetch fuel class from ESA WorldCover for a location."""
+    """Fetch fuel class from ESA WorldCover."""
     try:
         lat_band = int(abs(lat) // 3) * 3
         lat_dir = "N" if lat >= 0 else "S"
@@ -134,7 +131,7 @@ def fetch_fuel(lat: float, lon: float) -> dict:
         with rasterio.open(f"/vsicurl/{url}") as src:
             x, y = src.index(lon, lat)
             val = src.read(1)[x, y]
-        non_fuel = {50, 60, 70, 80}  # built-up, bare, snow, water
+        non_fuel = {50, 60, 70, 80}
         return {
             "source": "esa_worldcover",
             "fuel_class": int(val),
@@ -146,12 +143,12 @@ def fetch_fuel(lat: float, lon: float) -> dict:
 
 
 # ════════════════════════════════════════════════════════════════════════════
-#  SESSION STATE INITIALISATION
+#  SESSION STATE
 # ════════════════════════════════════════════════════════════════════════════
 
 def _init_state() -> None:
     defaults = {
-        "ignition_lonlat": None,   # None until user clicks the map
+        "ignition_lonlat": None,
         "dataset_params": None,
         "simulation_result": None,
         "ignition_cell": None,
@@ -160,6 +157,7 @@ def _init_state() -> None:
         "time_step": 0.0,
         "animation_speed": 1.0,
         "selected_date": None,
+        "_play_trigger": 0,  # counter to force rerender on play
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -174,12 +172,7 @@ _init_state()
 # ════════════════════════════════════════════════════════════════════════════
 
 def make_custom_grid(lon: float, lat: float, half_size_km: float, cell_size_m: float) -> LocalGrid:
-    """Build a local grid around (lon, lat) without the 50 m minimum cell size.
-
-    The demo needs finer cells (25 m) so the fire front can cross a cell in one
-    time step (ROS_base ~2 m/min × 10 min = 20 m). The 50 m minimum in
-    make_local_grid would prevent visible spread.
-    """
+    """Build a local grid around (lon, lat) without the 50 m minimum cell size."""
     territory_id = find_territory(lon, lat) or "FR"
     t = get_territory(territory_id)
     cx, cy = to_projected(lon, lat, territory_id)
@@ -210,11 +203,11 @@ def _find_ignition_cell(inputs) -> tuple[int, int] | None:
     return None
 
 
-def _active_mask_at_time(result, t: float) -> np.ndarray:
+def _active_mask_at_time(result, t: float, rng: random.Random) -> np.ndarray:
     """Return boolean mask of cells burning at time t (hours).
 
-    Cells are revealed step by step between horizons so the fire front
-    advances like a video frame by frame.
+    Cells are revealed step by step between horizons with randomised order
+    so the fire front advances naturally, not in a straight line.
     """
     m1 = result.affected[1]
     m3 = result.affected[3]
@@ -230,31 +223,44 @@ def _active_mask_at_time(result, t: float) -> np.ndarray:
         mask = np.zeros_like(m1, dtype=bool)
         rows, cols = np.where(m1)
         if len(rows) > 0 and frac > 0:
+            order = list(range(len(rows)))
+            rng.shuffle(order)
             n_show = max(1, int(len(rows) * frac))
-            mask[rows[:n_show], cols[:n_show]] = True
+            for i in order[:n_show]:
+                mask[rows[i], cols[i]] = True
         return mask
     elif t < 3:
         frac = (t - 1) / 2.0
         mask = m1.copy()
         if frac > 0 and newly_3.any():
             rows, cols = np.where(newly_3)
+            order = list(range(len(rows)))
+            rng.shuffle(order)
             n_show = max(1, int(len(rows) * frac))
-            mask[rows[:n_show], cols[:n_show]] = True
+            for i in order[:n_show]:
+                mask[rows[i], cols[i]] = True
         return mask
     elif t < 6:
         frac = (t - 3) / 3.0
         mask = m3.copy()
         if frac > 0 and newly_6.any():
             rows, cols = np.where(newly_6)
+            order = list(range(len(rows)))
+            rng.shuffle(order)
             n_show = max(1, int(len(rows) * frac))
-            mask[rows[:n_show], cols[:n_show]] = True
+            for i in order[:n_show]:
+                mask[rows[i], cols[i]] = True
         return mask
     else:
         return m6
 
 
-def _build_map(grid, ignition_rowcol, result=None, time_step_h: float = 0.0):
+def _build_map(grid, ignition_rowcol, result=None, time_step_h: float = 0.0,
+               rng: random.Random | None = None):
     """Build a single folium map with ignition marker and spreading fire."""
+    if rng is None:
+        rng = random.Random(42)
+
     ix, iy = grid.cell_center(ignition_rowcol[0], ignition_rowcol[1])
     ign_lon, ign_lat = to_wgs84(ix, iy, grid.territory_id)
 
@@ -292,7 +298,7 @@ def _build_map(grid, ignition_rowcol, result=None, time_step_h: float = 0.0):
                     continue
 
     # Highlight current time-step fire front (green, animated)
-    active = _active_mask_at_time(result, time_step_h)
+    active = _active_mask_at_time(result, time_step_h, rng)
     if active.any():
         rows, cols = np.where(active)
         for r, c in zip(rows.tolist(), cols.tolist()):
@@ -322,13 +328,12 @@ def main() -> None:
     st.title("🔥 Fire Spread Simulation — Model 2")
     st.caption(
         "Click on the map of France to set the fire ignition point. Weather, fuel and terrain "
-        "are fetched for the selected location. Run the simulation and watch the fire "
-        "spread through time with play / pause / reset controls."
+        "are fetched for the selected location. Run the simulation and watch the fire spread "
+        "through time with the video-style animation controls above the map."
     )
 
     # ── Sidebar: dataset parameters ──────────────────────────────────
     st.sidebar.header("📊 Dataset parameters (at ignition point)")
-
     dp = st.session_state.dataset_params
     if dp is None:
         st.sidebar.info("Click on the map to load dataset parameters.")
@@ -336,37 +341,28 @@ def main() -> None:
         w = dp.get("weather", {})
         t = dp.get("terrain", {})
         f = dp.get("fuel", {})
-        date_label = w.get("date", "most recent")
-        st.sidebar.write(f"**Weather date:** {date_label}")
-        st.sidebar.write(f"• Source: {w.get('source', 'N/A')}")
+        st.sidebar.write(f"**Weather date:** {w.get('date', 'most recent')}")
         st.sidebar.write(f"• Temperature: {w.get('temperature_c', 'N/A')}°C")
         st.sidebar.write(f"• Humidity: {w.get('relative_humidity_pct', 'N/A')}%")
         st.sidebar.write(f"• Wind: {w.get('wind_speed_ms', 'N/A')} m/s from {w.get('wind_dir_deg', 'N/A')}°")
         st.sidebar.write(f"• Precip: {w.get('precip_mm_24h', 'N/A')} mm")
-        st.sidebar.write("**Terrain (OpenTopoData):**")
+        st.sidebar.write("**Terrain:**")
         st.sidebar.write(f"• Elevation: {t.get('elevation_m', 'N/A')} m")
-        st.sidebar.write(f"• Resolution: {t.get('resolution_m', 'N/A')} m")
-        st.sidebar.write("**Fuel (ESA WorldCover):**")
+        st.sidebar.write("**Fuel:**")
         st.sidebar.write(f"• Class: {f.get('fuel_class', 'N/A')}")
         st.sidebar.write(f"• Combustible: {'Yes' if f.get('combustible') else 'No'}")
-        st.sidebar.write(f"• Resolution: {f.get('resolution_m', 'N/A')} m")
 
-    # Open-Meteo limitation notice
     st.sidebar.markdown("---")
     st.sidebar.warning(
-        "⚠️ **Open-Meteo limitation:** Historical weather data is only available "
-        "for past dates. Future dates or dates beyond the API archive cannot "
-        "be fetched. If no date is selected, the most recent available data "
-        "is used."
+        "⚠️ **Open-Meteo limitation:** Historical weather is only available for past dates. "
+        "Future dates cannot be fetched. Leave empty for most recent data."
     )
-
-    st.sidebar.markdown("---")
 
     # ── Sidebar: date selection ────────────────────────────────────────
     st.sidebar.subheader("📅 Weather date")
     selected_date = st.sidebar.date_input(
         "Select date (historical)", value=None, key="date_input",
-        help="Leave empty to use most recent available data",
+        help="Leave empty for most recent available data",
     )
     st.session_state.selected_date = selected_date
 
@@ -382,42 +378,50 @@ def main() -> None:
     cell_size_m = st.sidebar.slider("Cell resolution (m)", 10, 500, 25, 10, key="cell_input")
     half_size_km = st.sidebar.slider("Area half-size (km)", 2, 20, 10, 1, key="area_input")
 
-    # ── Sidebar: animation controls ────────────────────────────────────
-    st.sidebar.markdown("---")
-    st.sidebar.header("🎬 Animation controls")
+    # ── Video-style animation controls (above the map) ─────────────────
+    st.markdown("---")
+    st.subheader("🎬 Animation controls")
 
     has_result = st.session_state.simulation_result is not None
 
-    col_play, col_pause, col_reset = st.sidebar.columns(3)
-    if col_play.button("▶ Play", disabled=not has_result, use_container_width=True):
-        st.session_state.play = True
-    if col_pause.button("⏸ Pause", disabled=not has_result, use_container_width=True):
-        st.session_state.play = False
-    if col_reset.button("⏹ Reset", use_container_width=True):
-        st.session_state.play = False
-        st.session_state.time_step = 0.0
-        st.session_state.simulation_result = None
-        st.session_state.ignition_cell = None
-        st.session_state.grid = None
-        st.session_state.dataset_params = None
-        st.session_state.selected_date = None
-        st.session_state.ignition_lonlat = None
-        st.rerun()
+    col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 2, 3])
 
-    speed = st.sidebar.slider("Speed (×)", 0.1, 5.0, st.session_state.animation_speed, 0.1, key="speed_slider")
-    st.session_state.animation_speed = speed
+    with col1:
+        if st.button("▶ Play", disabled=not has_result, use_container_width=True, key="btn_play"):
+            st.session_state.play = True
+    with col2:
+        if st.button("⏸ Pause", disabled=not has_result, use_container_width=True, key="btn_pause"):
+            st.session_state.play = False
+    with col3:
+        if st.button("⏹ Reset", use_container_width=True, key="btn_reset"):
+            st.session_state.play = False
+            st.session_state.time_step = 0.0
+            st.session_state.simulation_result = None
+            st.session_state.ignition_cell = None
+            st.session_state.grid = None
+            st.session_state.dataset_params = None
+            st.session_state.selected_date = None
+            st.session_state.ignition_lonlat = None
+            st.session_state._play_trigger += 1
+            st.rerun()
 
-    time_step = st.sidebar.slider(
-        "Time (h)", 0.0, 6.0, st.session_state.time_step, 0.1, key="time_slider",
-    )
-    # Only update session state from slider when not playing (play overrides it)
-    if not st.session_state.play:
-        st.session_state.time_step = time_step
+    with col4:
+        speed = st.slider("Speed (×)", 0.1, 5.0, st.session_state.animation_speed, 0.1,
+                          key="speed_slider")
+        st.session_state.animation_speed = speed
+
+    with col5:
+        time_step = st.slider(
+            "Time (h)", 0.0, 6.0, st.session_state.time_step, 0.1,
+            key="time_slider",
+        )
+        # Sync slider with session state when not playing
+        if not st.session_state.play:
+            st.session_state.time_step = time_step
 
     # ── Interactive map ────────────────────────────────────────────────
     st.subheader("🗺️ Select ignition point on the map of France")
 
-    # Default centre of France if no ignition point yet
     if st.session_state.ignition_lonlat is None:
         st.session_state.ignition_lonlat = (2.5, 46.6)
 
@@ -442,6 +446,7 @@ def main() -> None:
             st.session_state.time_step = 0.0
             st.session_state.play = False
             st.session_state.dataset_params = None
+            st.session_state._play_trigger += 1
             st.rerun()
 
     lon, lat = st.session_state.ignition_lonlat
@@ -460,6 +465,7 @@ def main() -> None:
             st.session_state.simulation_result = None
             st.session_state.time_step = 0.0
             st.session_state.play = False
+            st.session_state._play_trigger += 1
 
     # ── Run simulation ─────────────────────────────────────────────────
     run_btn = st.sidebar.button("▶ Run simulation", type="primary", use_container_width=True)
@@ -479,7 +485,6 @@ def main() -> None:
         try:
             start_time_utc = datetime.now(timezone.utc).isoformat()
             inputs = load_local_inputs(grid, start_time_utc)
-            # Override with user-selected / season values
             inputs.temperature_c = temperature_c
             inputs.relative_humidity_pct = relative_humidity_pct
             inputs.wind_speed_ms = wind_speed_ms
@@ -511,9 +516,10 @@ def main() -> None:
         st.session_state.grid = grid
         st.session_state.time_step = 0.0
         st.session_state.play = False
+        st.session_state._play_trigger += 1
         st.rerun()
 
-    # ── Display simulation results on single map ───────────────────────
+    # ── Display simulation results ─────────────────────────────────────
     result = st.session_state.simulation_result
     grid = st.session_state.grid
     ignition = st.session_state.ignition_cell
@@ -535,7 +541,8 @@ def main() -> None:
 
         # Single map with spreading fire
         st.subheader("🗺️ Simulated spread on the map")
-        _build_map(grid, ignition, result, st.session_state.time_step)
+        rng = random.Random(int(st.session_state.time_step * 1000) + st.session_state._play_trigger)
+        _build_map(grid, ignition, result, st.session_state.time_step, rng)
 
         # Source & limitations
         with st.expander("Source & limitations", expanded=False):
@@ -554,6 +561,7 @@ def main() -> None:
             new_time = 6.0
             st.session_state.play = False
         st.session_state.time_step = new_time
+        st.session_state._play_trigger += 1
         _time.sleep(0.1)
         st.rerun()
 
