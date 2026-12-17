@@ -20,6 +20,7 @@ import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 import rasterio.warp
+import requests
 
 from src.features.cds_client import download_dataset
 
@@ -54,24 +55,33 @@ CDS_LAND_COVER_DATASET_ID = "satellite-land-cover"
 
 
 def _worldcover_tile(lat: float, lon: float) -> str:
-    """ESA WorldCover tile name for a lat/lon, e.g. N42W003.
+    """Return the ESA WorldCover 3° tile containing a WGS84 point."""
 
-    Tiles are 3 deg x 3 deg. Latitude bands: N00-N84 (2 digits), S00-S84.
-    Longitude bands: E000-E357, W000-W357 (3 digits).
-    Bordeaux (44.84N, 0.58W) -> N42W003.
-    """
-    # Latitude: floor to nearest 3-degree band (2 digits)
+    # Latitude band
     lat_band = int(abs(lat) // 3) * 3
     lat_dir = "N" if lat >= 0 else "S"
-    # Longitude: ceil to nearest 3-degree band (so 0-3W -> W003, not W000)
-    lon_band = int(-(-abs(lon) // 3)) * 3  # ceiling division
-    lon_dir = "E" if lon >= 0 else "W"
+
+    # Longitude band:
+    # Eastern tiles use floor: 0–3°E -> E000
+    # Western tiles use ceil: 0–3°W -> W003
+    if lon >= 0:
+        lon_band = int(lon // 3) * 3
+        lon_dir = "E"
+    else:
+        lon_band = int(np.ceil(abs(lon) / 3)) * 3
+        lon_dir = "W"
+
     return f"{lat_dir}{lat_band:02d}{lon_dir}{lon_band:03d}"
 
 
 def map_worldcover_to_fuel(worldcover_array: np.ndarray) -> np.ndarray:
-    """Map a raw land cover array to fuel codes (pure function, testable)."""
-    fuel = np.ones(worldcover_array.shape, dtype=int)
+    """Map a raw ESA WorldCover array to fuel codes (pure function, testable).
+
+    Combustible classes keep their original ESA WorldCover code so that
+    physics.fuel_factor() can differentiate between forest, shrubland,
+    grassland, cropland, etc. Non-combustible classes map to 0 (NON_FUEL).
+    """
+    fuel = worldcover_array.copy().astype(int)
     for cls in NON_FUEL_CLASSES:
         fuel[worldcover_array == cls] = 0
     return fuel
@@ -157,10 +167,16 @@ def load_fuel_proxy_esa(
     crs: str,
     cell_size_m: float,
 ) -> np.ndarray:
-    """Load fuel proxy from ESA WorldCover via /vsicurl/ (fallback).
+    """Load fuel proxy from ESA WorldCover (real data, downloaded locally).
 
-    Raises RuntimeError if the tile cannot be read.
+    Downloads the ESA WorldCover tile to data/raw/ on first use, then reads it
+    locally with rasterio. No /vsicurl/ dependency — works reliably in any
+    environment.
+
+    Raises RuntimeError if the tile cannot be downloaded or read.
     """
+    from pathlib import Path
+
     FUEL_TILE_URL_TEMPLATE = (
         "https://esa-worldcover.s3.eu-central-1.amazonaws.com/"
         "v100/2020/map/ESA_WorldCover_10m_2020_v100_{tile}_Map.tif"
@@ -168,8 +184,24 @@ def load_fuel_proxy_esa(
     tile = _worldcover_tile(lat, lon)
     url = FUEL_TILE_URL_TEMPLATE.format(tile=tile)
 
+    # Cache the tile locally
+    raw_dir = Path("data/raw")
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    local_path = raw_dir / f"ESA_WorldCover_10m_2020_v100_{tile}_Map.tif"
+
+    if not local_path.exists():
+        try:
+            r = requests.get(url, timeout=120)
+            r.raise_for_status()
+            local_path.write_bytes(r.content)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Could not download ESA WorldCover tile '{tile}' from {url}: {exc}"
+            ) from exc
+
+    # Read locally with rasterio
     try:
-        with rasterio.open(f"/vsicurl/{url}") as src:
+        with rasterio.open(str(local_path)) as src:
             n_rows = rows.stop - rows.start
             n_cols = cols.stop - cols.start
             fuel_raw = np.empty((n_rows, n_cols), dtype=np.uint8)
@@ -184,8 +216,7 @@ def load_fuel_proxy_esa(
             )
     except Exception as exc:
         raise RuntimeError(
-            f"Could not load ESA WorldCover tile '{tile}' from {url}: {exc}. "
-            "Fuel proxy unavailable — check network or set availability manually."
+            f"Could not read ESA WorldCover tile '{tile}' from {local_path}: {exc}"
         ) from exc
 
     return map_worldcover_to_fuel(fuel_raw)

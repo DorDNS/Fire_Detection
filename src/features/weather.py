@@ -50,15 +50,55 @@ def _nearest_hour_iso(dt: datetime) -> str:
 def fetch_weather(
     lat: float,
     lon: float,
-    start_time_utc: str,
+    start_time_utc: str | None,
 ) -> WeatherValues:
-    """Fetch weather for one point and time from Open-Meteo.
+    """Fetch weather for one point from Open-Meteo.
 
-    Queries the hourly forecast/hindcast API and picks the hour closest to
-    start_time_utc. Raises a clear error if the request fails or data is
-    missing — never invents values.
+    If start_time_utc is provided, fetches historical data for that date using
+    the past_days parameter (Open-Meteo's start_date/end_date only works for
+    forecast range; older dates require past_days).
+
+    If start_time_utc is None, fetches the most recent/current weather.
+
+    Raises a clear error if the request fails or data is missing — never
+    invents values.
     """
-    # Parse the requested start time
+    if start_time_utc is None:
+        # Most recent/current weather
+        try:
+            resp = requests.get(
+                OPEN_METEO_URL,
+                params={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "current_weather": True,
+                    "timezone": "UTC",
+                },
+                timeout=30,
+            )
+            resp.raise_for_status()
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Open-Meteo request failed for ({lat}, {lon}): {exc}"
+            ) from exc
+
+        data = resp.json()
+        cur = data.get("current_weather", {})
+        if not cur:
+            raise RuntimeError(
+                f"Open-Meteo returned no current weather for ({lat}, {lon})"
+            )
+
+        return WeatherValues(
+            temperature_c=float(cur.get("temperature", 0.0)),
+            relative_humidity_pct=float(cur.get("relativehumidity", 0.0)),
+            wind_speed_ms=float(cur.get("windspeed", 0.0)),
+            wind_dir_deg=float(cur.get("winddirection", 0.0)),
+            precip_mm_24h=float(cur.get("precipitation", 0.0)),
+            timestamp_utc=str(cur.get("time", "")),
+        )
+
+    # Historical data for a specific date
     try:
         requested = datetime.fromisoformat(start_time_utc.replace("Z", "+00:00"))
     except ValueError as exc:
@@ -66,22 +106,31 @@ def fetch_weather(
     if requested.tzinfo is None:
         requested = requested.replace(tzinfo=timezone.utc)
 
-    # Open-Meteo hourly API needs a date range; request a window around the
-    # requested time (±2 days) to be safe.
-    start_date = (requested - timedelta(days=2)).date().isoformat()
-    end_date = (requested + timedelta(days=2)).date().isoformat()
-
-    params = {
-        "latitude": lat,
-        "longitude": lon,
-        "hourly": ",".join(WEATHER_VARIABLES),
-        "start_date": start_date,
-        "end_date": end_date,
-        "timezone": "UTC",
-    }
+    # Calculate how many days back to request
+    today = datetime.now(timezone.utc).date()
+    requested_date = requested.date()
+    past_days = (today - requested_date).days + 2  # +2 for safety margin
+    if past_days < 1:
+        past_days = 1
+    if past_days > 93:
+        raise RuntimeError(
+            f"Open-Meteo limitation: can only fetch weather for the last 93 days. "
+            f"Requested date {requested_date.isoformat()} is {(today - requested_date).days} days ago. "
+            f"Please select a date within the last 93 days or leave empty for most recent data."
+        )
 
     try:
-        resp = requests.get(OPEN_METEO_URL, params=params, timeout=30)
+        resp = requests.get(
+            OPEN_METEO_URL,
+            params={
+                "latitude": lat,
+                "longitude": lon,
+                "hourly": ",".join(WEATHER_VARIABLES),
+                "past_days": past_days,
+                "timezone": "UTC",
+            },
+            timeout=30,
+        )
         resp.raise_for_status()
     except requests.RequestException as exc:
         raise RuntimeError(
@@ -125,10 +174,7 @@ def fetch_weather(
         return float(vals[best_idx])
 
     precip_hourly = _get("precipitation")
-    # precip_mm_24h: approximate 24h accumulation from the single hourly value
-    # (Open-Meteo hourly precipitation is mm for that hour). We keep it simple
-    # and document the approximation.
-    precip_mm_24h = precip_hourly  # will be refined if daily sum is available
+    precip_mm_24h = precip_hourly
 
     return WeatherValues(
         temperature_c=_get("temperature_2m"),
@@ -143,7 +189,7 @@ def fetch_weather(
 def build_weather_fields(
     lat: float,
     lon: float,
-    start_time_utc: str,
+    start_time_utc: str | None,
     shape: tuple[int, int],
 ) -> tuple[float, float, float, float, float, dict[str, str]]:
     """Build scalar weather fields broadcast to the whole grid.

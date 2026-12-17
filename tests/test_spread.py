@@ -54,9 +54,12 @@ def test_synthetic_inputs_deterministic():
 # Physics factors
 # ---------------------------------------------------------------------------
 
-def test_fuel_factor_non_fuel_is_zero():
+def test_fuel_factor_non_fuel_is_small():
+    # NON_FUEL (built-up/urban) can burn but slowly -> small but non-zero factor
     cfg_bounds = [0.0, 1.5]
-    assert fuel_factor(NON_FUEL) == pytest.approx(cfg_bounds[0])
+    factor = fuel_factor(NON_FUEL)
+    assert 0.0 < factor <= cfg_bounds[1]
+    assert factor == pytest.approx(0.15)
 
 
 def test_fuel_factor_combustible_is_one():
@@ -108,9 +111,11 @@ def test_ros_m_per_min_positive():
     assert ros > 0.0
 
 
-def test_ros_zero_for_non_fuel():
+def test_ros_small_for_non_fuel():
+    # NON_FUEL (built-up/urban) burns slowly -> ROS > 0 but small
     ros = ros_m_per_min(NON_FUEL, 5.0, 270.0, 90.0, 10.0, 90.0, 25.0)
-    assert ros == 0.0
+    assert ros > 0.0
+    assert ros < 1.0  # Much slower than combustible fuel
 
 
 # ---------------------------------------------------------------------------
@@ -158,7 +163,8 @@ def test_ca_west_wind_pushes_east():
     assert next_state[r, c + 1] == BURNING, "west wind should push fire east"
 
 
-def test_ca_non_fuel_never_burns():
+def test_ca_non_fuel_burns_slowly():
+    # NON_FUEL (built-up/urban) CAN burn but slowly
     inputs = _small_inputs()
     ca = CellularAutomaton(
         fuel=inputs.fuel,
@@ -173,10 +179,13 @@ def test_ca_non_fuel_never_burns():
     )
     state = np.full(inputs.fuel.shape, UNBURNED, dtype=int)
     state[inputs.fuel == NON_FUEL] = NON_FUEL
-    # Try to ignite the non-fuel corner directly
+    # Ignite the non-fuel corner directly - it burns out
     state[0, 0] = BURNING
     next_state = ca.step(state)
-    assert next_state[0, 0] == BURNED  # it burns out but neighbours don't catch from NON_FUEL
+    assert next_state[0, 0] == BURNED  # non-fuel cell burns out
+    # Neighbouring combustible cells CAN catch from burning urban cell
+    # (ROS uses neighbor's fuel factor, not burning cell's)
+    assert next_state[0, 1] == BURNING  # combustible neighbour caught fire
 
 
 def test_ca_high_humidity_slows_spread():
