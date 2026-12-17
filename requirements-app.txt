@@ -2,10 +2,13 @@
 -r requirements.txt
 streamlit>=1.50
 pydeck>=0.9
+folium>=0.14
+streamlit-folium>=0.14
 plotly>=5.20
 pandas>=2.1
 shapely>=2.0
 geopandas>=0.14
+pyogrio>=0.7
 rasterio>=1.3
 xarray>=2024.1
 requests>=2.31

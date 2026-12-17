@@ -199,7 +199,9 @@ def main() -> None:
     ap.add_argument("--test-years", type=int, default=5)
     r = run(ap.parse_args().test_years)
     for m, v in r["mean"].items():
-        print(f"{m:22s} reliability={v['reliability_pairs']:.0%} spearman={v['spearman']:.3f} top{r['top_k']}_overlap={v[f'top{r['top_k']}_overlap']:.2f}")
+        k = r["top_k"]
+        print(f"{m:22s} reliability={v['reliability_pairs']:.0%} spearman={v['spearman']:.3f} "
+              f"top{k}_overlap={v['top%d_overlap' % k]:.2f}")
     print(f"Wrote {RESULTS_JSON.relative_to(ROOT)} and {REPORT_MD.relative_to(ROOT)}")
 
 
