@@ -37,20 +37,22 @@ def _clamp(value: float, lo: float, hi: float) -> float:
 # - Grassland: medium, burns fast but low fuel load
 # - Cropland: medium-low
 # - Wetland/moss: low, high moisture content slows spread
-# - Built-up/water/bare/snow: non-combustible (0.0)
+# - Built-up/urban: small but non-zero factor — urban areas CAN burn
+#   but fire spreads very slowly and is easier to contain
+# - Water/bare/snow: non-combustible (0.0) — true firebreak
 FUEL_FACTOR_MAP = {
-    0:  0.0,   # NON_FUEL (built-up, bare rock, snow, water)
-    10: 1.4,   # Tree cover (forest) — highest fuel load
-    20: 1.1,   # Shrubland
-    30: 0.9,   # Grassland
-    40: 0.8,   # Cropland
-    50: 0.0,   # Built-up — non-combustible
-    60: 0.0,   # Bare/sparse vegetation — non-combustible
-    70: 0.0,   # Snow and ice — non-combustible
-    80: 0.0,   # Permanent water bodies — non-combustible
-    90: 0.4,   # Herbaceous wetland — high moisture, slow burn
-    95: 1.0,   # Mangroves
-    100: 0.6,  # Moss and lichen — low fuel load
+    0:  0.15,   # NON_FUEL / built-up — urban CAN burn but slowly
+    10: 1.4,    # Tree cover (forest) — highest fuel load
+    20: 1.1,    # Shrubland
+    30: 0.9,    # Grassland
+    40: 0.8,    # Cropland
+    50: 0.15,   # Built-up — low fuel load, slow burn
+    60: 0.0,    # Bare/sparse vegetation — non-combustible
+    70: 0.0,    # Snow and ice — non-combustible
+    80: 0.0,    # Permanent water bodies — non-combustible
+    90: 0.4,    # Herbaceous wetland — high moisture, slow burn
+    95: 1.0,    # Mangroves
+    100: 0.6,   # Moss and lichen — low fuel load
 }
 
 
@@ -59,7 +61,9 @@ def fuel_factor(fuel_code: int) -> float:
 
     Different ESA WorldCover land cover classes burn at different rates.
     Forest (class 10) spreads fastest; wetland (class 90) burns slowest.
-    Non-combustible classes (built-up, water, bare, snow) -> 0.0.
+    Built-up/urban (class 0, 50) can burn but with low factor (0.15),
+    meaning fire spreads slowly through urban areas and is easier to contain.
+    Non-combustible classes (water, bare, snow) -> 0.0.
 
     Bounded by configs/simulation.yaml factor_bounds.fuel.
     """

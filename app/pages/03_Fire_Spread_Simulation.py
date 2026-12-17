@@ -9,6 +9,7 @@ Interactive Streamlit page for Model 2:
 from __future__ import annotations
 
 from datetime import datetime, date, timezone
+import math
 
 import folium
 import numpy as np
@@ -220,13 +221,17 @@ def _find_ignition_cell(inputs, lon: float, lat: float) -> tuple[int, int] | Non
 
 
 def _build_map(grid, ignition_rowcol, result):
-    """Build a single folium map with ignition marker and spread zones colored by time."""
+    """Build a single folium map with ignition marker and concentric spread circles.
+
+    Circles are drawn from largest (red, 3-6h) to smallest (yellow, 0-1h)
+    so all three zones remain visible even when they overlap.
+    """
     ix, iy = grid.cell_center(ignition_rowcol[0], ignition_rowcol[1])
     ign_lon, ign_lat = to_wgs84(ix, iy, grid.territory_id)
 
     m = folium.Map(location=[ign_lat, ign_lon], zoom_start=11, tiles="OpenStreetMap")
 
-    # Ignition marker
+    # Ignition marker at center
     folium.Marker(
         location=[ign_lat, ign_lon],
         popup=f"Ignition ({ign_lat:.4f}°N, {ign_lon:.4f}°E)",
@@ -237,33 +242,31 @@ def _build_map(grid, ignition_rowcol, result):
         st_folium(m, width=700, height=500, key="fire_map")
         return
 
-    n_rows, n_cols = result.affected[1].shape
-
-    # Add cells by time horizon: 0-1h yellow, 1-3h orange, 3-6h red
+    # Draw circles from largest (3-6h, red) to smallest (0-1h, yellow)
+    # so all zones remain visible when stacked
     zones = [
-        (result.affected[1], "0-1 h", ZONE_COLORS["0_1h"], 0.4),
-        (result.affected[3] & ~result.affected[1], "1-3 h", ZONE_COLORS["1_3h"], 0.5),
-        (result.affected[6] & ~result.affected[3], "3-6 h", ZONE_COLORS["3_6h"], 0.6),
+        (result.affected[6], "3-6 h", ZONE_COLORS["3_6h"], 0.3),
+        (result.affected[3], "1-3 h", ZONE_COLORS["1_3h"], 0.4),
+        (result.affected[1], "0-1 h", ZONE_COLORS["0_1h"], 0.6),
     ]
 
     for mask, label, color, opacity in zones:
         if not mask.any():
             continue
-        rows, cols = np.where(mask)
-        for r, c in zip(rows.tolist(), cols.tolist()):
-            try:
-                rlon, rlat = _cell_to_lonlat(grid, r, c)
-                folium.CircleMarker(
-                    location=[rlat, rlon],
-                    radius=3,
-                    color=color,
-                    fill=True,
-                    fill_color=color,
-                    fill_opacity=opacity,
-                    popup=f"{label} zone",
-                ).add_to(m)
-            except Exception:
-                continue
+        # Radius from affected area: area_ha -> m^2 -> radius_m
+        area_m2 = result.area_ha.get(6 if label == "3-6 h" else 3 if label == "1-3 h" else 1, 0) * 10000.0
+        radius_m = math.sqrt(area_m2 / math.pi) if area_m2 > 0 else 0
+
+        folium.Circle(
+            location=[ign_lat, ign_lon],
+            radius=radius_m,
+            color=color,
+            fill=True,
+            fill_color=color,
+            fill_opacity=opacity,
+            weight=2,
+            popup=f"{label} zone — {area_m2/10000:.2f} ha",
+        ).add_to(m)
 
     st_folium(m, width=700, height=500, key="fire_map")
 
