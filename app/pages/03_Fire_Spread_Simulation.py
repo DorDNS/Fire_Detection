@@ -9,7 +9,6 @@ Interactive Streamlit page for Model 2:
 from __future__ import annotations
 
 from datetime import datetime, date, timezone
-import hashlib
 
 import folium
 import numpy as np
@@ -18,7 +17,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from src.contracts import HORIZONS_HOURS, NON_FUEL
-from src.models.spread import simulate, generate_inputs, SyntheticConfig
+from src.models.spread import simulate
 from src.data.local_inputs import load_local_inputs
 from src.utils.geo import (
     LocalGrid,
@@ -403,18 +402,9 @@ def main() -> None:
             data_note = "✅ Real data: Open-Meteo weather + ESA WorldCover fuel + OpenTopoData terrain"
             st.success(data_note)
         except Exception as exc:
-            st.warning(f"⚠️ Real data unavailable ({exc}), using synthetic demo data.")
-            # Seed synthetic based on location so different clicks give different fuel patterns
-            loc_seed = int(hashlib.md5(f"{lon:.4f},{lat:.4f}".encode()).hexdigest()[:8], 16) % (2**31)
-            cfg = SyntheticConfig(
-                seed=loc_seed, territory_id=grid.territory_id, lon=lon, lat=lat,
-                half_size_km=half_size_km, cell_size_m=float(cell_size_m),
-                wind_speed_ms=wind_speed_ms, wind_dir_from_deg=wind_dir_deg,
-                temperature_c=temperature_c, relative_humidity_pct=relative_humidity_pct,
-                precip_mm_24h=precip_mm_24h,
-            )
-            inputs = generate_inputs(cfg)
-            data_note = "⚠️ Synthetic demo data (real data sources unavailable)"
+            st.error(f"❌ Real data unavailable for this location: {exc}")
+            st.error("Please select a different ignition point or check your internet connection.")
+            return
 
         ignition = _find_ignition_cell(inputs, lon, lat)
         if ignition is None:
