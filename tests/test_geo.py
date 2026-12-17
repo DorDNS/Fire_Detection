@@ -61,3 +61,11 @@ def test_fire_observation_contract():
     assert o["geolocation_status"] == "unknown" and o["geometry"] is None
     with pytest.raises(ValueError):
         fire_observation("image_upload", "FR", "banana")
+
+
+def test_department_territory_mapping():
+    from src.config.settings import department_territory
+
+    assert department_territory("33") == "FR"
+    assert department_territory("2A") == "COR"
+    assert department_territory("974") == "RE"

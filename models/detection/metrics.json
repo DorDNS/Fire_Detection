@@ -1,0 +1,353 @@
+{
+  "split": "test",
+  "n_images": 2153,
+  "imgsz": 416,
+  "created_utc": "2026-12-17T10:02:34.619852+00:00",
+  "model_version": "yolo11n-1d7de441",
+  "weights_path": "models/detection/best.pt",
+  "default_thresholds": {
+    "smoke": 0.25,
+    "fire": 0.25
+  },
+  "overall": {
+    "precision": 0.6476721981118636,
+    "recall": 0.5882447903353827,
+    "mAP50": 0.6405248713681885,
+    "mAP50-95": 0.3532712100465053
+  },
+  "per_class": {
+    "smoke": {
+      "precision": 0.6955039848297898,
+      "recall": 0.6326530612244898,
+      "mAP50": 0.6914587413977313,
+      "mAP50-95": 0.4157083963631577
+    },
+    "fire": {
+      "precision": 0.5998404113939373,
+      "recall": 0.5438365194462755,
+      "mAP50": 0.5895910013386456,
+      "mAP50-95": 0.29083402372985295
+    }
+  },
+  "operating_points": {
+    "0.10": {
+      "thresholds": {
+        "smoke": 0.1,
+        "fire": 0.1
+      },
+      "iou_threshold": 0.5,
+      "per_class": {
+        "smoke": {
+          "tp": 855,
+          "fp": 707,
+          "fn": 321,
+          "precision": 0.5473751600512163,
+          "recall": 0.7270408163265306
+        },
+        "fire": {
+          "tp": 1076,
+          "fp": 1264,
+          "fn": 441,
+          "precision": 0.4598290598290598,
+          "recall": 0.7092946605141727
+        }
+      },
+      "confusion_matrix": {
+        "rows_true": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "cols_predicted": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "matrix": [
+          [
+            855,
+            15,
+            306
+          ],
+          [
+            11,
+            1076,
+            430
+          ],
+          [
+            696,
+            1249,
+            0
+          ]
+        ]
+      },
+      "image_level": {
+        "smoke": {
+          "tp": 944,
+          "fp": 213,
+          "fn": 120,
+          "tn": 876,
+          "precision": 0.8159031979256698,
+          "recall": 0.8872180451127819
+        },
+        "fire": {
+          "tp": 701,
+          "fp": 95,
+          "fn": 24,
+          "tn": 1333,
+          "precision": 0.8806532663316583,
+          "recall": 0.9668965517241379
+        },
+        "any": {
+          "tp": 1215,
+          "fp": 191,
+          "fn": 97,
+          "tn": 650,
+          "precision": 0.864153627311522,
+          "recall": 0.9260670731707317
+        }
+      }
+    },
+    "0.25": {
+      "thresholds": {
+        "smoke": 0.25,
+        "fire": 0.25
+      },
+      "iou_threshold": 0.5,
+      "per_class": {
+        "smoke": {
+          "tp": 733,
+          "fp": 228,
+          "fn": 443,
+          "precision": 0.7627471383975026,
+          "recall": 0.6232993197278912
+        },
+        "fire": {
+          "tp": 813,
+          "fp": 360,
+          "fn": 704,
+          "precision": 0.6930946291560103,
+          "recall": 0.5359261700725115
+        }
+      },
+      "confusion_matrix": {
+        "rows_true": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "cols_predicted": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "matrix": [
+          [
+            733,
+            5,
+            438
+          ],
+          [
+            9,
+            813,
+            695
+          ],
+          [
+            219,
+            355,
+            0
+          ]
+        ]
+      },
+      "image_level": {
+        "smoke": {
+          "tp": 789,
+          "fp": 85,
+          "fn": 275,
+          "tn": 1004,
+          "precision": 0.902745995423341,
+          "recall": 0.7415413533834586
+        },
+        "fire": {
+          "tp": 630,
+          "fp": 19,
+          "fn": 95,
+          "tn": 1409,
+          "precision": 0.9707241910631741,
+          "recall": 0.8689655172413793
+        },
+        "any": {
+          "tp": 1072,
+          "fp": 62,
+          "fn": 240,
+          "tn": 779,
+          "precision": 0.9453262786596119,
+          "recall": 0.8170731707317073
+        }
+      }
+    },
+    "0.40": {
+      "thresholds": {
+        "smoke": 0.4,
+        "fire": 0.4
+      },
+      "iou_threshold": 0.5,
+      "per_class": {
+        "smoke": {
+          "tp": 626,
+          "fp": 121,
+          "fn": 550,
+          "precision": 0.8380187416331994,
+          "recall": 0.532312925170068
+        },
+        "fire": {
+          "tp": 544,
+          "fp": 101,
+          "fn": 973,
+          "precision": 0.8434108527131783,
+          "recall": 0.35860250494396834
+        }
+      },
+      "confusion_matrix": {
+        "rows_true": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "cols_predicted": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "matrix": [
+          [
+            626,
+            2,
+            548
+          ],
+          [
+            6,
+            544,
+            967
+          ],
+          [
+            115,
+            99,
+            0
+          ]
+        ]
+      },
+      "image_level": {
+        "smoke": {
+          "tp": 663,
+          "fp": 48,
+          "fn": 401,
+          "tn": 1041,
+          "precision": 0.9324894514767933,
+          "recall": 0.6231203007518797
+        },
+        "fire": {
+          "tp": 463,
+          "fp": 5,
+          "fn": 262,
+          "tn": 1423,
+          "precision": 0.9893162393162394,
+          "recall": 0.6386206896551724
+        },
+        "any": {
+          "tp": 904,
+          "fp": 31,
+          "fn": 408,
+          "tn": 810,
+          "precision": 0.9668449197860962,
+          "recall": 0.6890243902439024
+        }
+      }
+    },
+    "0.50": {
+      "thresholds": {
+        "smoke": 0.5,
+        "fire": 0.5
+      },
+      "iou_threshold": 0.5,
+      "per_class": {
+        "smoke": {
+          "tp": 539,
+          "fp": 71,
+          "fn": 637,
+          "precision": 0.8836065573770492,
+          "recall": 0.4583333333333333
+        },
+        "fire": {
+          "tp": 381,
+          "fp": 45,
+          "fn": 1136,
+          "precision": 0.8943661971830986,
+          "recall": 0.25115359261700726
+        }
+      },
+      "confusion_matrix": {
+        "rows_true": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "cols_predicted": [
+          "smoke",
+          "fire",
+          "background"
+        ],
+        "matrix": [
+          [
+            539,
+            1,
+            636
+          ],
+          [
+            5,
+            381,
+            1131
+          ],
+          [
+            66,
+            44,
+            0
+          ]
+        ]
+      },
+      "image_level": {
+        "smoke": {
+          "tp": 562,
+          "fp": 26,
+          "fn": 502,
+          "tn": 1063,
+          "precision": 0.95578231292517,
+          "recall": 0.5281954887218046
+        },
+        "fire": {
+          "tp": 340,
+          "fp": 1,
+          "fn": 385,
+          "tn": 1427,
+          "precision": 0.9970674486803519,
+          "recall": 0.4689655172413793
+        },
+        "any": {
+          "tp": 764,
+          "fp": 13,
+          "fn": 548,
+          "tn": 828,
+          "precision": 0.9832689832689833,
+          "recall": 0.5823170731707317
+        }
+      }
+    }
+  },
+  "example_images_dir": "/Users/doryandenis/Desktop/EFREI/Semestre 9/LXP Week/Fire_Detection/runs/evaluation/examples",
+  "limitations": [
+    "Evaluated on the test split built by prepare_dataset.py: near-duplicate frames are kept in the same split, but the grouping is a thumbnail heuristic and some leakage may remain.",
+    "D-Fire only: web and surveillance images, not representative of French landscapes or of a given camera.",
+    "Training used a reduced subset (epochs completed: 20, image size 416); the training curve had not converged, so a longer run could do better.",
+    "Operating-point tables use greedy IoU 0.5 matching; mAP uses the Ultralytics protocol. The two are not identical."
+  ]
+}

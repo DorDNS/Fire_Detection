@@ -1,0 +1,62 @@
+{
+  "created_utc": "2026-12-17T02:04:18.861071+00:00",
+  "base_model": "yolo11n.pt",
+  "epochs_requested": 20,
+  "imgsz": 416,
+  "batch": 16,
+  "device": "mps",
+  "seed": 42,
+  "ultralytics_version": "8.4.241",
+  "classes": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "run_dir": "/Users/doryandenis/Desktop/EFREI/Semestre 9/LXP Week/Fire_Detection/runs/detection/yolo11n_dfire",
+  "dataset_manifest": {
+    "source": "D-Fire (gaiasd/DFireDataset), raw data untouched",
+    "classes": {
+      "0": "smoke",
+      "1": "fire"
+    },
+    "rms_threshold": 4.0,
+    "seed": 42,
+    "fractions": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "stats": {
+      "train": {
+        "images": 6000,
+        "negatives": 2492,
+        "boxes_smoke": 3694,
+        "boxes_fire": 5155,
+        "from_official_test": 1206
+      },
+      "val": {
+        "images": 2153,
+        "negatives": 877,
+        "boxes_smoke": 1291,
+        "boxes_fire": 1701,
+        "from_official_test": 410
+      },
+      "test": {
+        "images": 2153,
+        "negatives": 841,
+        "boxes_smoke": 1176,
+        "boxes_fire": 1517,
+        "from_official_test": 439
+      }
+    },
+    "excluded_images_all_boxes_invalid": [
+      "test_WEB11090",
+      "test_WEB11598",
+      "test_WEB11600"
+    ],
+    "n_groups": 14385,
+    "largest_group": 279,
+    "max_per_group": 2,
+    "train_max": 6000
+  },
+  "note": "Metrics are NOT stored here: run evaluate.py on the test split."
+}

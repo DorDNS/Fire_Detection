@@ -48,3 +48,15 @@ territories:
     center_wgs84: [45.17, -12.82]
 # Not covered yet (CRS and data availability to be checked): Saint-Martin, Saint-Barthelemy,
 # Saint-Pierre-et-Miquelon, Wallis-et-Futuna, French Polynesia, New Caledonia.
+
+# Mapping used by the national map: department code -> territory id.
+# Any code not listed under overrides belongs to the default territory.
+department_default_territory: FR
+department_territory_overrides:
+  "2A": COR
+  "2B": COR
+  "971": GP
+  "972": MQ
+  "973": GF
+  "974": RE
+  "976": YT

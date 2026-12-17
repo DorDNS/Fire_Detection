@@ -26,5 +26,5 @@ sources:
   detection_images:
     id: d_fire
     producer: "D-Fire dataset"
-    classes: [smoke, fire]         # class order to confirm when auditing labels
-    license: "to verify"
+    classes: [smoke, fire]         # 0 smoke, 1 fire: confirmed by total box counts vs the README
+    license: "see configs/datasets_used.yaml (no licence name found on the repository page)"
