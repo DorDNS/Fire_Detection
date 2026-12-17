@@ -193,7 +193,12 @@ def _cell_to_lonlat(grid, row: int, col: int) -> tuple[float, float]:
 
 
 def _find_ignition_cell(inputs, lon: float, lat: float) -> tuple[int, int] | None:
-    """Find the ignition cell closest to the clicked point."""
+    """Find the ignition cell closest to the clicked point.
+
+    Searches the entire grid for any combustible cell (fuel code != 0).
+    Returns the combustible cell closest to the clicked point, or None
+    if no combustible cell exists anywhere in the grid.
+    """
     n_rows, n_cols = inputs.grid.shape
 
     try:
@@ -205,19 +210,22 @@ def _find_ignition_cell(inputs, lon: float, lat: float) -> tuple[int, int] | Non
     r = max(0, min(n_rows - 1, r))
     c = max(0, min(n_cols - 1, c))
 
+    # First try the clicked cell itself
     if inputs.fuel[r, c] != NON_FUEL:
         return (r, c)
 
-    # BFS outward to find nearest combustible cell
-    for dist in range(1, max(n_rows, n_cols)):
-        for dr in range(-dist, dist + 1):
-            for dc in range(-dist, dist + 1):
-                nr, nc = r + dr, c + dc
-                if 0 <= nr < n_rows and 0 <= nc < n_cols:
-                    if abs(dr) == dist or abs(dc) == dist:
-                        if inputs.fuel[nr, nc] != NON_FUEL:
-                            return (nr, nc)
-    return None
+    # Search entire grid for the nearest combustible cell
+    best_dist = float('inf')
+    best_cell = None
+    for rr in range(n_rows):
+        for cc in range(n_cols):
+            if inputs.fuel[rr, cc] != NON_FUEL:
+                d = abs(rr - r) + abs(cc - c)
+                if d < best_dist:
+                    best_dist = d
+                    best_cell = (rr, cc)
+
+    return best_cell
 
 
 def _build_map(grid, ignition_rowcol, result):
