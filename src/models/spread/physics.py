@@ -30,16 +30,42 @@ def _clamp(value: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, value))
 
 
+# ESA WorldCover v100 land cover class -> fuel factor mapping.
+# Different vegetation types burn at different rates:
+# - Forest/tree cover: highest fuel load, fastest spread
+# - Shrubland: high but less than forest
+# - Grassland: medium, burns fast but low fuel load
+# - Cropland: medium-low
+# - Wetland/moss: low, high moisture content slows spread
+# - Built-up/water/bare/snow: non-combustible (0.0)
+FUEL_FACTOR_MAP = {
+    0:  0.0,   # NON_FUEL (built-up, bare rock, snow, water)
+    10: 1.4,   # Tree cover (forest) — highest fuel load
+    20: 1.1,   # Shrubland
+    30: 0.9,   # Grassland
+    40: 0.8,   # Cropland
+    50: 0.0,   # Built-up — non-combustible
+    60: 0.0,   # Bare/sparse vegetation — non-combustible
+    70: 0.0,   # Snow and ice — non-combustible
+    80: 0.0,   # Permanent water bodies — non-combustible
+    90: 0.4,   # Herbaceous wetland — high moisture, slow burn
+    95: 1.0,   # Mangroves
+    100: 0.6,  # Moss and lichen — low fuel load
+}
+
+
 def fuel_factor(fuel_code: int) -> float:
     """Combustible factor for a cell fuel code.
 
-    0 (NON_FUEL) -> 0.0 (cannot burn). Combustible classes (1..N) -> 1.0 by
-    default; can be refined per fuel type later. Bounded by config.
+    Different ESA WorldCover land cover classes burn at different rates.
+    Forest (class 10) spreads fastest; wetland (class 90) burns slowest.
+    Non-combustible classes (built-up, water, bare, snow) -> 0.0.
+
+    Bounded by configs/simulation.yaml factor_bounds.fuel.
     """
     bounds = _config()["factor_bounds"]["fuel"]
-    if fuel_code == 0:
-        return bounds[0]  # 0.0: non-combustible
-    return _clamp(1.0, bounds[0], bounds[1])
+    raw = FUEL_FACTOR_MAP.get(int(fuel_code), 1.0)
+    return _clamp(raw, bounds[0], bounds[1])
 
 
 def wind_factor(

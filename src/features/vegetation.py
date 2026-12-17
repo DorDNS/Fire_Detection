@@ -71,8 +71,13 @@ def _worldcover_tile(lat: float, lon: float) -> str:
 
 
 def map_worldcover_to_fuel(worldcover_array: np.ndarray) -> np.ndarray:
-    """Map a raw land cover array to fuel codes (pure function, testable)."""
-    fuel = np.ones(worldcover_array.shape, dtype=int)
+    """Map a raw ESA WorldCover array to fuel codes (pure function, testable).
+
+    Combustible classes keep their original ESA WorldCover code so that
+    physics.fuel_factor() can differentiate between forest, shrubland,
+    grassland, cropland, etc. Non-combustible classes map to 0 (NON_FUEL).
+    """
+    fuel = worldcover_array.copy().astype(int)
     for cls in NON_FUEL_CLASSES:
         fuel[worldcover_array == cls] = 0
     return fuel

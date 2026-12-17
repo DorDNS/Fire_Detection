@@ -24,24 +24,24 @@ from src.utils.geo import make_local_grid
 
 def test_map_worldcover_to_fuel_non_fuel_classes():
     arr = np.array([
-        [10, 20, 30],   # tree, shrub, grass -> combustible
+        [10, 20, 30],   # tree, shrub, grass -> keep original ESA codes
         [50, 60, 70],   # built-up, bare, snow -> non-fuel
-        [80, 90, 100],  # water, wetland, moss -> water=nonfuel, rest=fuel
+        [80, 90, 100],  # water -> non-fuel, wetland/moss -> keep ESA codes
     ])
     fuel = map_worldcover_to_fuel(arr)
     expected = np.array([
-        [1, 1, 1],
+        [10, 20, 30],
         [0, 0, 0],
-        [0, 1, 1],
+        [0, 90, 100],
     ])
     np.testing.assert_array_equal(fuel, expected)
 
 
 def test_map_worldcover_to_fuel_unknown_class_is_combustible():
-    # Classes not in the non-fuel set default to combustible
+    # Classes not in the non-fuel set keep their original code (combustible if non-zero)
     arr = np.array([[999, 1], [2, 3]])
     fuel = map_worldcover_to_fuel(arr)
-    assert (fuel == 1).all()
+    assert (fuel != 0).all()  # all non-zero = combustible
 
 
 # ---------------------------------------------------------------------------
