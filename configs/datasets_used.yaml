@@ -44,3 +44,13 @@ datasets:
     coverage: "Unknown. The page gives no description of the data."
     use: "Optional comparison only. It is not the project's model."
     limits: "Weights unavailable, training data and metric protocol unknown, images are sent to a third party. Probably trained on D-Fire images, so a comparison on D-Fire is not reliable."
+  - id: bdiff
+    name: "BDIFF, French forest fire database (fire exports 2006-2025)"
+    producer: "Ministère de l'Agriculture et de la Souveraineté alimentaire, site built and hosted by IGN"
+    url: "https://bdiff.agriculture.gouv.fr"
+    licence: "Conflicting texts. The data.gouv.fr page of the dataset states Licence Ouverte / Open Licence 2.0 (2006-2022 file). The legal notice shipped with the site exports (Mention légales.pdf, section 7) allows reuse without fees, without modification, with citation of the site, reproduction rights reserved, no commercial use."
+    licence_status: "conflicting: confirm with the producer before redistributing anything beyond the department summary"
+    downloaded: "2026-12-17 (3 CSV exports from the site, forest fires only, merged)"
+    coverage: "97 departments (mainland, Corsica, 971, 972, 974, 976), communes by INSEE code, no coordinates. No record for 75, 92, 93 and 973. Department 64: data lost for 2010, none for 2011."
+    use: "Historical fires layer of the national overview and relative susceptibility baseline (page 04). Only data/reference/bdiff_department_year.csv is committed."
+    limits: "Declared past events, not a forecast. Commune level only, never a GPS point. Reporting practices may vary between departments and years. Area breakdown by vegetation changed in 2023. See docs/bdiff_audit.md."

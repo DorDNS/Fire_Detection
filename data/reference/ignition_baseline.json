@@ -1,0 +1,821 @@
+{
+  "generated_utc": "2026-12-17T10:26:51+00:00",
+  "unit": "department x year",
+  "source": "data/reference/bdiff_department_year.csv",
+  "score_type": "relative_susceptibility (rank, not a probability)",
+  "method": "historical_frequency: mean number of reported fires per year over all previous years",
+  "validation_protocol": "temporal: each test year is scored from strictly earlier years only",
+  "scored_year": 2026,
+  "train_years_first": 2006,
+  "test_years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "per_year": {
+    "2021": {
+      "historical_frequency": {
+        "spearman": 0.7876687389162683,
+        "top10_overlap": 0.8,
+        "top10_share_of_fires": 0.5994919559695173,
+        "n_departments": 97
+      },
+      "last_year": {
+        "spearman": 0.7873497373101392,
+        "top10_overlap": 0.6,
+        "top10_share_of_fires": 0.5436071126164268,
+        "n_departments": 97
+      },
+      "no_skill": {
+        "spearman": 0.0,
+        "top10_overlap": 0.1,
+        "top10_share_of_fires": 0.07366638441998306,
+        "n_departments": 97
+      }
+    },
+    "2022": {
+      "historical_frequency": {
+        "spearman": 0.6784113439276034,
+        "top10_overlap": 0.7,
+        "top10_share_of_fires": 0.4189036769681931,
+        "n_departments": 97
+      },
+      "last_year": {
+        "spearman": 0.7599489931299248,
+        "top10_overlap": 0.6,
+        "top10_share_of_fires": 0.39138281073764947,
+        "n_departments": 97
+      },
+      "no_skill": {
+        "spearman": 0.0,
+        "top10_overlap": 0.1,
+        "top10_share_of_fires": 0.053237085495150015,
+        "n_departments": 97
+      }
+    },
+    "2023": {
+      "historical_frequency": {
+        "spearman": 0.7905625410251973,
+        "top10_overlap": 0.9,
+        "top10_share_of_fires": 0.645413870246085,
+        "n_departments": 97
+      },
+      "last_year": {
+        "spearman": 0.7254887980245295,
+        "top10_overlap": 0.6,
+        "top10_share_of_fires": 0.41946308724832215,
+        "n_departments": 97
+      },
+      "no_skill": {
+        "spearman": 0.0,
+        "top10_overlap": 0.1,
+        "top10_share_of_fires": 0.05630126771066368,
+        "n_departments": 97
+      }
+    },
+    "2024": {
+      "historical_frequency": {
+        "spearman": 0.7069582400793661,
+        "top10_overlap": 0.7,
+        "top10_share_of_fires": 0.6686174103877103,
+        "n_departments": 97
+      },
+      "last_year": {
+        "spearman": 0.6836283284221922,
+        "top10_overlap": 0.8,
+        "top10_share_of_fires": 0.6744696415508412,
+        "n_departments": 97
+      },
+      "no_skill": {
+        "spearman": 0.0,
+        "top10_overlap": 0.1,
+        "top10_share_of_fires": 0.04974396488661302,
+        "n_departments": 97
+      }
+    },
+    "2025": {
+      "historical_frequency": {
+        "spearman": 0.7993033802037018,
+        "top10_overlap": 0.9,
+        "top10_share_of_fires": 0.4982276486805829,
+        "n_departments": 97
+      },
+      "last_year": {
+        "spearman": 0.6953081248219706,
+        "top10_overlap": 0.6,
+        "top10_share_of_fires": 0.4005513981882631,
+        "n_departments": 97
+      },
+      "no_skill": {
+        "spearman": 0.0,
+        "top10_overlap": 0.0,
+        "top10_share_of_fires": 0.05001969279243797,
+        "n_departments": 97
+      }
+    }
+  },
+  "mean": {
+    "historical_frequency": {
+      "spearman": 0.7525808488304274,
+      "top10_overlap": 0.7999999999999999,
+      "top10_share_of_fires": 0.5661309124504177,
+      "n_departments": 97.0
+    },
+    "last_year": {
+      "spearman": 0.7303447963417513,
+      "top10_overlap": 0.6399999999999999,
+      "top10_share_of_fires": 0.4858948100683005,
+      "n_departments": 97.0
+    },
+    "no_skill": {
+      "spearman": 0.0,
+      "top10_overlap": 0.08,
+      "top10_share_of_fires": 0.05659367906096955,
+      "n_departments": 97.0
+    }
+  },
+  "top_k": 10,
+  "scores": [
+    {
+      "department": "2B",
+      "mean_fires_per_year": 249.6,
+      "years_with_data": 20,
+      "rank": 1,
+      "relative_susceptibility_percentile": 1.0
+    },
+    {
+      "department": "2A",
+      "mean_fires_per_year": 234.7,
+      "years_with_data": 20,
+      "rank": 2,
+      "relative_susceptibility_percentile": 0.99
+    },
+    {
+      "department": "13",
+      "mean_fires_per_year": 215.1,
+      "years_with_data": 20,
+      "rank": 3,
+      "relative_susceptibility_percentile": 0.979
+    },
+    {
+      "department": "33",
+      "mean_fires_per_year": 177.75,
+      "years_with_data": 20,
+      "rank": 4,
+      "relative_susceptibility_percentile": 0.969
+    },
+    {
+      "department": "34",
+      "mean_fires_per_year": 161.6,
+      "years_with_data": 20,
+      "rank": 5,
+      "relative_susceptibility_percentile": 0.959
+    },
+    {
+      "department": "11",
+      "mean_fires_per_year": 160.7,
+      "years_with_data": 20,
+      "rank": 6,
+      "relative_susceptibility_percentile": 0.948
+    },
+    {
+      "department": "83",
+      "mean_fires_per_year": 134.25,
+      "years_with_data": 20,
+      "rank": 7,
+      "relative_susceptibility_percentile": 0.938
+    },
+    {
+      "department": "66",
+      "mean_fires_per_year": 96.7,
+      "years_with_data": 20,
+      "rank": 8,
+      "relative_susceptibility_percentile": 0.928
+    },
+    {
+      "department": "40",
+      "mean_fires_per_year": 95.25,
+      "years_with_data": 20,
+      "rank": 9,
+      "relative_susceptibility_percentile": 0.918
+    },
+    {
+      "department": "06",
+      "mean_fires_per_year": 94.95,
+      "years_with_data": 20,
+      "rank": 10,
+      "relative_susceptibility_percentile": 0.907
+    },
+    {
+      "department": "07",
+      "mean_fires_per_year": 80.4,
+      "years_with_data": 20,
+      "rank": 11,
+      "relative_susceptibility_percentile": 0.897
+    },
+    {
+      "department": "30",
+      "mean_fires_per_year": 67.3,
+      "years_with_data": 20,
+      "rank": 12,
+      "relative_susceptibility_percentile": 0.887
+    },
+    {
+      "department": "974",
+      "mean_fires_per_year": 54.85,
+      "years_with_data": 20,
+      "rank": 13,
+      "relative_susceptibility_percentile": 0.876
+    },
+    {
+      "department": "24",
+      "mean_fires_per_year": 53.65,
+      "years_with_data": 20,
+      "rank": 14,
+      "relative_susceptibility_percentile": 0.866
+    },
+    {
+      "department": "46",
+      "mean_fires_per_year": 51.9,
+      "years_with_data": 20,
+      "rank": 15,
+      "relative_susceptibility_percentile": 0.856
+    },
+    {
+      "department": "48",
+      "mean_fires_per_year": 49.25,
+      "years_with_data": 20,
+      "rank": 16,
+      "relative_susceptibility_percentile": 0.845
+    },
+    {
+      "department": "04",
+      "mean_fires_per_year": 47.0,
+      "years_with_data": 20,
+      "rank": 17,
+      "relative_susceptibility_percentile": 0.835
+    },
+    {
+      "department": "38",
+      "mean_fires_per_year": 36.35,
+      "years_with_data": 20,
+      "rank": 18,
+      "relative_susceptibility_percentile": 0.825
+    },
+    {
+      "department": "84",
+      "mean_fires_per_year": 33.6,
+      "years_with_data": 20,
+      "rank": 19,
+      "relative_susceptibility_percentile": 0.814
+    },
+    {
+      "department": "72",
+      "mean_fires_per_year": 32.95,
+      "years_with_data": 20,
+      "rank": 20,
+      "relative_susceptibility_percentile": 0.804
+    },
+    {
+      "department": "17",
+      "mean_fires_per_year": 32.75,
+      "years_with_data": 20,
+      "rank": 21,
+      "relative_susceptibility_percentile": 0.794
+    },
+    {
+      "department": "12",
+      "mean_fires_per_year": 26.75,
+      "years_with_data": 20,
+      "rank": 22,
+      "relative_susceptibility_percentile": 0.784
+    },
+    {
+      "department": "47",
+      "mean_fires_per_year": 24.4,
+      "years_with_data": 20,
+      "rank": 23,
+      "relative_susceptibility_percentile": 0.773
+    },
+    {
+      "department": "26",
+      "mean_fires_per_year": 24.35,
+      "years_with_data": 20,
+      "rank": 24,
+      "relative_susceptibility_percentile": 0.763
+    },
+    {
+      "department": "15",
+      "mean_fires_per_year": 20.95,
+      "years_with_data": 20,
+      "rank": 25,
+      "relative_susceptibility_percentile": 0.753
+    },
+    {
+      "department": "41",
+      "mean_fires_per_year": 19.4,
+      "years_with_data": 20,
+      "rank": 26,
+      "relative_susceptibility_percentile": 0.742
+    },
+    {
+      "department": "88",
+      "mean_fires_per_year": 18.4,
+      "years_with_data": 20,
+      "rank": 27,
+      "relative_susceptibility_percentile": 0.732
+    },
+    {
+      "department": "16",
+      "mean_fires_per_year": 18.3,
+      "years_with_data": 20,
+      "rank": 28,
+      "relative_susceptibility_percentile": 0.722
+    },
+    {
+      "department": "56",
+      "mean_fires_per_year": 16.6,
+      "years_with_data": 20,
+      "rank": 29,
+      "relative_susceptibility_percentile": 0.711
+    },
+    {
+      "department": "77",
+      "mean_fires_per_year": 14.65,
+      "years_with_data": 20,
+      "rank": 30,
+      "relative_susceptibility_percentile": 0.701
+    },
+    {
+      "department": "05",
+      "mean_fires_per_year": 14.55,
+      "years_with_data": 20,
+      "rank": 31,
+      "relative_susceptibility_percentile": 0.691
+    },
+    {
+      "department": "65",
+      "mean_fires_per_year": 13.4,
+      "years_with_data": 20,
+      "rank": 32,
+      "relative_susceptibility_percentile": 0.68
+    },
+    {
+      "department": "64",
+      "mean_fires_per_year": 11.94,
+      "years_with_data": 18,
+      "rank": 33,
+      "relative_susceptibility_percentile": 0.67
+    },
+    {
+      "department": "71",
+      "mean_fires_per_year": 11.4,
+      "years_with_data": 20,
+      "rank": 34,
+      "relative_susceptibility_percentile": 0.66
+    },
+    {
+      "department": "61",
+      "mean_fires_per_year": 11.2,
+      "years_with_data": 20,
+      "rank": 35,
+      "relative_susceptibility_percentile": 0.649
+    },
+    {
+      "department": "19",
+      "mean_fires_per_year": 11.0,
+      "years_with_data": 20,
+      "rank": 36,
+      "relative_susceptibility_percentile": 0.639
+    },
+    {
+      "department": "86",
+      "mean_fires_per_year": 10.65,
+      "years_with_data": 20,
+      "rank": 37,
+      "relative_susceptibility_percentile": 0.629
+    },
+    {
+      "department": "976",
+      "mean_fires_per_year": 9.8,
+      "years_with_data": 20,
+      "rank": 38,
+      "relative_susceptibility_percentile": 0.619
+    },
+    {
+      "department": "43",
+      "mean_fires_per_year": 9.7,
+      "years_with_data": 20,
+      "rank": 39,
+      "relative_susceptibility_percentile": 0.608
+    },
+    {
+      "department": "74",
+      "mean_fires_per_year": 9.45,
+      "years_with_data": 20,
+      "rank": 40,
+      "relative_susceptibility_percentile": 0.598
+    },
+    {
+      "department": "29",
+      "mean_fires_per_year": 9.4,
+      "years_with_data": 20,
+      "rank": 41,
+      "relative_susceptibility_percentile": 0.588
+    },
+    {
+      "department": "63",
+      "mean_fires_per_year": 9.3,
+      "years_with_data": 20,
+      "rank": 42,
+      "relative_susceptibility_percentile": 0.577
+    },
+    {
+      "department": "81",
+      "mean_fires_per_year": 8.8,
+      "years_with_data": 20,
+      "rank": 43,
+      "relative_susceptibility_percentile": 0.567
+    },
+    {
+      "department": "45",
+      "mean_fires_per_year": 8.15,
+      "years_with_data": 20,
+      "rank": 44,
+      "relative_susceptibility_percentile": 0.557
+    },
+    {
+      "department": "87",
+      "mean_fires_per_year": 7.75,
+      "years_with_data": 20,
+      "rank": 45,
+      "relative_susceptibility_percentile": 0.546
+    },
+    {
+      "department": "35",
+      "mean_fires_per_year": 7.45,
+      "years_with_data": 20,
+      "rank": 46,
+      "relative_susceptibility_percentile": 0.536
+    },
+    {
+      "department": "09",
+      "mean_fires_per_year": 7.15,
+      "years_with_data": 20,
+      "rank": 47,
+      "relative_susceptibility_percentile": 0.526
+    },
+    {
+      "department": "21",
+      "mean_fires_per_year": 6.0,
+      "years_with_data": 20,
+      "rank": 48,
+      "relative_susceptibility_percentile": 0.515
+    },
+    {
+      "department": "28",
+      "mean_fires_per_year": 5.95,
+      "years_with_data": 20,
+      "rank": 49,
+      "relative_susceptibility_percentile": 0.505
+    },
+    {
+      "department": "39",
+      "mean_fires_per_year": 5.7,
+      "years_with_data": 20,
+      "rank": 50,
+      "relative_susceptibility_percentile": 0.495
+    },
+    {
+      "department": "27",
+      "mean_fires_per_year": 5.5,
+      "years_with_data": 20,
+      "rank": 51,
+      "relative_susceptibility_percentile": 0.485
+    },
+    {
+      "department": "31",
+      "mean_fires_per_year": 4.9,
+      "years_with_data": 20,
+      "rank": 52,
+      "relative_susceptibility_percentile": 0.469
+    },
+    {
+      "department": "49",
+      "mean_fires_per_year": 4.9,
+      "years_with_data": 20,
+      "rank": 52,
+      "relative_susceptibility_percentile": 0.469
+    },
+    {
+      "department": "972",
+      "mean_fires_per_year": 4.2,
+      "years_with_data": 20,
+      "rank": 54,
+      "relative_susceptibility_percentile": 0.448
+    },
+    {
+      "department": "67",
+      "mean_fires_per_year": 4.2,
+      "years_with_data": 20,
+      "rank": 54,
+      "relative_susceptibility_percentile": 0.448
+    },
+    {
+      "department": "37",
+      "mean_fires_per_year": 4.1,
+      "years_with_data": 20,
+      "rank": 56,
+      "relative_susceptibility_percentile": 0.428
+    },
+    {
+      "department": "18",
+      "mean_fires_per_year": 4.1,
+      "years_with_data": 20,
+      "rank": 56,
+      "relative_susceptibility_percentile": 0.428
+    },
+    {
+      "department": "58",
+      "mean_fires_per_year": 3.9,
+      "years_with_data": 20,
+      "rank": 58,
+      "relative_susceptibility_percentile": 0.412
+    },
+    {
+      "department": "89",
+      "mean_fires_per_year": 3.85,
+      "years_with_data": 20,
+      "rank": 59,
+      "relative_susceptibility_percentile": 0.397
+    },
+    {
+      "department": "68",
+      "mean_fires_per_year": 3.85,
+      "years_with_data": 20,
+      "rank": 59,
+      "relative_susceptibility_percentile": 0.397
+    },
+    {
+      "department": "32",
+      "mean_fires_per_year": 3.75,
+      "years_with_data": 20,
+      "rank": 61,
+      "relative_susceptibility_percentile": 0.381
+    },
+    {
+      "department": "85",
+      "mean_fires_per_year": 3.6,
+      "years_with_data": 20,
+      "rank": 62,
+      "relative_susceptibility_percentile": 0.371
+    },
+    {
+      "department": "23",
+      "mean_fires_per_year": 3.5,
+      "years_with_data": 20,
+      "rank": 63,
+      "relative_susceptibility_percentile": 0.361
+    },
+    {
+      "department": "01",
+      "mean_fires_per_year": 3.3,
+      "years_with_data": 20,
+      "rank": 64,
+      "relative_susceptibility_percentile": 0.345
+    },
+    {
+      "department": "82",
+      "mean_fires_per_year": 3.3,
+      "years_with_data": 20,
+      "rank": 64,
+      "relative_susceptibility_percentile": 0.345
+    },
+    {
+      "department": "08",
+      "mean_fires_per_year": 3.25,
+      "years_with_data": 20,
+      "rank": 66,
+      "relative_susceptibility_percentile": 0.33
+    },
+    {
+      "department": "69",
+      "mean_fires_per_year": 3.1,
+      "years_with_data": 20,
+      "rank": 67,
+      "relative_susceptibility_percentile": 0.32
+    },
+    {
+      "department": "42",
+      "mean_fires_per_year": 2.9,
+      "years_with_data": 20,
+      "rank": 68,
+      "relative_susceptibility_percentile": 0.304
+    },
+    {
+      "department": "70",
+      "mean_fires_per_year": 2.9,
+      "years_with_data": 20,
+      "rank": 68,
+      "relative_susceptibility_percentile": 0.304
+    },
+    {
+      "department": "50",
+      "mean_fires_per_year": 2.5,
+      "years_with_data": 20,
+      "rank": 70,
+      "relative_susceptibility_percentile": 0.289
+    },
+    {
+      "department": "36",
+      "mean_fires_per_year": 2.45,
+      "years_with_data": 20,
+      "rank": 71,
+      "relative_susceptibility_percentile": 0.273
+    },
+    {
+      "department": "60",
+      "mean_fires_per_year": 2.45,
+      "years_with_data": 20,
+      "rank": 71,
+      "relative_susceptibility_percentile": 0.273
+    },
+    {
+      "department": "73",
+      "mean_fires_per_year": 2.4,
+      "years_with_data": 20,
+      "rank": 73,
+      "relative_susceptibility_percentile": 0.258
+    },
+    {
+      "department": "76",
+      "mean_fires_per_year": 2.3,
+      "years_with_data": 20,
+      "rank": 74,
+      "relative_susceptibility_percentile": 0.247
+    },
+    {
+      "department": "90",
+      "mean_fires_per_year": 2.2,
+      "years_with_data": 20,
+      "rank": 75,
+      "relative_susceptibility_percentile": 0.237
+    },
+    {
+      "department": "57",
+      "mean_fires_per_year": 2.05,
+      "years_with_data": 20,
+      "rank": 76,
+      "relative_susceptibility_percentile": 0.227
+    },
+    {
+      "department": "44",
+      "mean_fires_per_year": 2.0,
+      "years_with_data": 20,
+      "rank": 77,
+      "relative_susceptibility_percentile": 0.216
+    },
+    {
+      "department": "91",
+      "mean_fires_per_year": 1.95,
+      "years_with_data": 20,
+      "rank": 78,
+      "relative_susceptibility_percentile": 0.206
+    },
+    {
+      "department": "25",
+      "mean_fires_per_year": 1.65,
+      "years_with_data": 20,
+      "rank": 79,
+      "relative_susceptibility_percentile": 0.196
+    },
+    {
+      "department": "79",
+      "mean_fires_per_year": 1.6,
+      "years_with_data": 20,
+      "rank": 80,
+      "relative_susceptibility_percentile": 0.186
+    },
+    {
+      "department": "03",
+      "mean_fires_per_year": 1.4,
+      "years_with_data": 20,
+      "rank": 81,
+      "relative_susceptibility_percentile": 0.175
+    },
+    {
+      "department": "54",
+      "mean_fires_per_year": 1.3,
+      "years_with_data": 20,
+      "rank": 82,
+      "relative_susceptibility_percentile": 0.165
+    },
+    {
+      "department": "10",
+      "mean_fires_per_year": 1.2,
+      "years_with_data": 20,
+      "rank": 83,
+      "relative_susceptibility_percentile": 0.144
+    },
+    {
+      "department": "52",
+      "mean_fires_per_year": 1.2,
+      "years_with_data": 20,
+      "rank": 83,
+      "relative_susceptibility_percentile": 0.144
+    },
+    {
+      "department": "55",
+      "mean_fires_per_year": 1.2,
+      "years_with_data": 20,
+      "rank": 83,
+      "relative_susceptibility_percentile": 0.144
+    },
+    {
+      "department": "14",
+      "mean_fires_per_year": 1.0,
+      "years_with_data": 20,
+      "rank": 86,
+      "relative_susceptibility_percentile": 0.124
+    },
+    {
+      "department": "02",
+      "mean_fires_per_year": 0.9,
+      "years_with_data": 20,
+      "rank": 87,
+      "relative_susceptibility_percentile": 0.113
+    },
+    {
+      "department": "22",
+      "mean_fires_per_year": 0.75,
+      "years_with_data": 20,
+      "rank": 88,
+      "relative_susceptibility_percentile": 0.093
+    },
+    {
+      "department": "53",
+      "mean_fires_per_year": 0.75,
+      "years_with_data": 20,
+      "rank": 88,
+      "relative_susceptibility_percentile": 0.093
+    },
+    {
+      "department": "59",
+      "mean_fires_per_year": 0.75,
+      "years_with_data": 20,
+      "rank": 88,
+      "relative_susceptibility_percentile": 0.093
+    },
+    {
+      "department": "95",
+      "mean_fires_per_year": 0.45,
+      "years_with_data": 20,
+      "rank": 91,
+      "relative_susceptibility_percentile": 0.072
+    },
+    {
+      "department": "80",
+      "mean_fires_per_year": 0.3,
+      "years_with_data": 20,
+      "rank": 92,
+      "relative_susceptibility_percentile": 0.062
+    },
+    {
+      "department": "78",
+      "mean_fires_per_year": 0.25,
+      "years_with_data": 20,
+      "rank": 93,
+      "relative_susceptibility_percentile": 0.052
+    },
+    {
+      "department": "51",
+      "mean_fires_per_year": 0.15,
+      "years_with_data": 20,
+      "rank": 94,
+      "relative_susceptibility_percentile": 0.036
+    },
+    {
+      "department": "62",
+      "mean_fires_per_year": 0.15,
+      "years_with_data": 20,
+      "rank": 94,
+      "relative_susceptibility_percentile": 0.036
+    },
+    {
+      "department": "94",
+      "mean_fires_per_year": 0.05,
+      "years_with_data": 20,
+      "rank": 96,
+      "relative_susceptibility_percentile": 0.015
+    },
+    {
+      "department": "971",
+      "mean_fires_per_year": 0.05,
+      "years_with_data": 20,
+      "rank": 96,
+      "relative_susceptibility_percentile": 0.015
+    }
+  ]
+}
