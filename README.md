@@ -8,9 +8,10 @@ Prototype académique pour la France (métropole, Corse, outre-mer). **Ce n'est 
 |---|---|---|
 | Modèle 1, détection | Boîtes feu et fumée dans une image (YOLO11n, classes `smoke` et `fire`) | Entraîné et évalué, voir `docs/evaluation.md` |
 | Modèle 2, propagation | Automate cellulaire simplifié, zones à +1, +3 et +6 h depuis un point confirmé | Développé sur la branche `feat/spread-data` (voir `TEAM.md`) |
-| Vue nationale | Carte des 101 départements et des 7 territoires, disponibilité des données | Page 01 |
+| Vue nationale | Carte des 101 départements et des 7 territoires, disponibilité des données, couche des feux historiques (BDIFF) | Page 01 |
 | Données et méthode | Sources, licences, protocole d'évaluation, limites | Page 06 |
-| Modèle 3 et exposition | Extensions facultatives | Non démarrées |
+| Modèle 3, susceptibilité | Classement relatif des départements par fréquence historique (BDIFF), validation temporelle | Page 04, extension expérimentale |
+| Exposition | Extension facultative | Non démarrée |
 
 Les chiffres de performance ne sont pas recopiés ici : ils sont générés dans `docs/evaluation_results.md` et `models/detection/metrics.json`.
 
@@ -71,6 +72,18 @@ Un modèle hébergé peut être interrogé pour comparaison. Ce n'est pas le mod
     export ROBOFLOW_API_KEY="..."      # variable d'environnement uniquement, jamais dans Git
     python -m src.models.detection.roboflow_engine chemin/image.jpg --out annotee.jpg
 
+## Historique des incendies (BDIFF) et Modèle 3
+
+1. Sur https://bdiff.agriculture.gouv.fr/incendies, filtrer par dates et cliquer sur **CSV** (30 000 lignes au plus par export : exporter plusieurs périodes, par exemple 2006–2012, 2013–2019, 2020–2025).
+2. Déposer les zip tels quels dans `data/raw/bdiff/` (ignoré par Git).
+3. Construire la synthèse par département et année, l'audit, puis la baseline :
+   ```
+   python -m src.history.bdiff
+   python -m src.models.ignition.train
+   ```
+   Fichiers produits et versionnés : `data/reference/bdiff_department_year.csv`, `data/reference/bdiff_meta.json`,
+   `data/reference/ignition_baseline.json`, `docs/bdiff_audit.md`, `docs/ignition_evaluation.md`.
+
 ## Règles de ce dépôt
 
 - Aucune donnée lourde ni secret dans Git (`data/raw`, `data/interim`, `data/processed` et `runs/` sont ignorés). Fichier `.env.example` fourni sans clé.
@@ -84,6 +97,7 @@ Un modèle hébergé peut être interrogé pour comparaison. Ce n'est pas le mod
 - `docs/evaluation.md` : évaluation du détecteur, analyse des erreurs, limites.
 - `docs/evaluation_results.md` : tableaux générés.
 - `docs/data_catalog.md` et `configs/datasets_used.yaml` : sources et licences lues.
+- `docs/bdiff_audit.md` : audit de la BDIFF (généré). `docs/ignition_evaluation.md` : évaluation de la susceptibilité relative (générée).
 - `TEAM.md` : répartition du travail. `CONTRIBUTING.md` : workflow Git.
 
 ## Licences et citations
