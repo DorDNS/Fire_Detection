@@ -55,7 +55,7 @@ datasets:
     use: "Emergency response estimate (page 05): fire stations, road network for travel times, surveillance cameras as a presence indicator."
     limits: "Volunteer data, stations or roads may be missing, one-way streets and junction delays ignored. The public Overpass server discourages apps that only consume OSM data, so queries are single, cached and limited in size; use your own instance for real use. The data.gouv.fr dataset 'Cameras de surveillance en France' (CipherBliss EI, ODbL, updated 2024-10-27 per its page) is an extract of the same source, described as very incomplete: it is not downloaded and is not fire detection cameras."
   - id: insee_filosofi_200m
-    name: "INSEE Filosofi 2021 population on 200 m tiles"
+    name: "INSEE Filosofi population on 200 m tiles (2017 shapefile in use, 2021 CSV on the page)"
     producer: "INSEE (Filosofi device), page 'Données au carreau de 200m', published 2026-02-12"
     url: "https://www.insee.fr/fr/statistiques/8735162"
     licence: "Not stated on the download page"
@@ -63,7 +63,7 @@ datasets:
     downloaded: "by hand, expected in data/raw/insee/ (not in Git)"
     coverage: "Metropolitan France, Martinique and La Reunion according to the page. Other overseas departments are not mentioned."
     use: "Residents in the simulated zone (page 05), column ind, with the imputed flag i_est_200."
-    limits: "Residents of 2021, not people present. Imputed tiles are estimates. Uniform density assumed inside a tile. Column names and the INSPIRE id format (CRS3035RES200mN..E..) are assumed from the page and the INSPIRE convention, and checked at load time."
+    limits: "Residents of the file year (the file name tells it; the 2017 shapefile is older than the 2021 CSV), not people present. Shapefiles are read with pyogrio and can be converted once to a compact .npz. Imputed tiles are estimates. Uniform density assumed inside a tile. Column names and the INSPIRE id format (CRS3035RES200mN..E..) are assumed from the page and the INSPIRE convention, and checked at load time."
   - id: gbif_occurrences
     name: "GBIF occurrence records (animals, CC0 and CC BY only)"
     producer: "GBIF and its data publishers, via the public occurrence search API"
@@ -74,3 +74,13 @@ datasets:
     coverage: "Observations with coordinates, uneven in space and time."
     use: "List of animal species recorded in the simulated zone (page 05)."
     limits: "A record is an observation, not a count of animals. Sampling follows where observers go. Not a measure of animals that would be affected. Up to 1500 records are read per horizon."
+  - id: bdiff
+    name: "BDIFF, French forest fire database (fire exports 2006-2025)"
+    producer: "Ministère de l'Agriculture et de la Souveraineté alimentaire, site built and hosted by IGN"
+    url: "https://bdiff.agriculture.gouv.fr"
+    licence: "Conflicting texts. The data.gouv.fr page of the dataset states Licence Ouverte / Open Licence 2.0 (2006-2022 file). The legal notice shipped with the site exports (Mention légales.pdf, section 7) allows reuse without fees, without modification, with citation of the site, reproduction rights reserved, no commercial use."
+    licence_status: "conflicting: confirm with the producer before redistributing anything beyond the department summary"
+    downloaded: "2026-12-17 (3 CSV exports from the site, forest fires only, merged)"
+    coverage: "97 departments (mainland, Corsica, 971, 972, 974, 976), communes by INSEE code, no coordinates. No record for 75, 92, 93 and 973. Department 64: data lost for 2010, none for 2011."
+    use: "Historical fires layer of the national overview and relative susceptibility baseline (page 04). Only data/reference/bdiff_department_year.csv is committed."
+    limits: "Declared past events, not a forecast. Commune level only, never a GPS point. Reporting practices may vary between departments and years. Area breakdown by vegetation changed in 2023. See docs/bdiff_audit.md."
