@@ -2,7 +2,7 @@
   "split": "test",
   "n_images": 2153,
   "imgsz": 416,
-  "created_utc": "2026-12-17T08:42:09.638066+00:00",
+  "created_utc": "2026-12-17T10:02:34.619852+00:00",
   "model_version": "yolo11n-1d7de441",
   "weights_path": "models/detection/best.pt",
   "default_thresholds": {
@@ -347,7 +347,7 @@
   "limitations": [
     "Evaluated on the test split built by prepare_dataset.py: near-duplicate frames are kept in the same split, but the grouping is a thumbnail heuristic and some leakage may remain.",
     "D-Fire only: web and surveillance images, not representative of French landscapes or of a given camera.",
-    "Training used a reduced subset (epochs completed: unknown, image size 416); the training curve had not converged, so a longer run could do better.",
+    "Training used a reduced subset (epochs completed: 20, image size 416); the training curve had not converged, so a longer run could do better.",
     "Operating-point tables use greedy IoU 0.5 matching; mAP uses the Ultralytics protocol. The two are not identical."
   ]
 }

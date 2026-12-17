@@ -1,6 +1,6 @@
 # Evaluation results (generated, do not edit by hand)
 
-Split: **test**, 2153 images. Model `yolo11n-1d7de441`. Generated 2026-12-17T08:42:09 UTC.
+Split: **test**, 2153 images. Model `yolo11n-1d7de441`. Generated 2026-12-17T10:02:34 UTC.
 
 ## Ultralytics validation (mAP computed at very low confidence)
 
@@ -116,5 +116,5 @@ Image level (is there at least one detection of the class in the image?):
 
 - Evaluated on the test split built by prepare_dataset.py: near-duplicate frames are kept in the same split, but the grouping is a thumbnail heuristic and some leakage may remain.
 - D-Fire only: web and surveillance images, not representative of French landscapes or of a given camera.
-- Training used a reduced subset (epochs completed: unknown, image size 416); the training curve had not converged, so a longer run could do better.
+- Training used a reduced subset (epochs completed: 20, image size 416); the training curve had not converged, so a longer run could do better.
 - Operating-point tables use greedy IoU 0.5 matching; mAP uses the Ultralytics protocol. The two are not identical.
