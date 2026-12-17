@@ -73,7 +73,7 @@ def test_compute_slope_aspect_inclined_plane():
 def _mock_weather_json():
     return {
         "hourly": {
-            "time": ["2026-07-15T10:00", "2026-07-15T11:00", "2026-07-15T12:00"],
+            "time": ["2026-12-15T10:00", "2026-12-15T11:00", "2026-12-15T12:00"],
             "temperature_2m": [25.0, 26.0, 27.0],
             "relative_humidity_2m": [40.0, 38.0, 35.0],
             "wind_speed_10m": [5.0, 6.0, 7.0],
@@ -91,7 +91,7 @@ def test_build_weather_fields_mocked():
         mock_get.return_value = mock_resp
 
         (temp, rh, wind, wdir, precip, sources) = build_weather_fields(
-            lat=44.84, lon=-0.58, start_time_utc="2026-07-15T10:30:00+00:00",
+            lat=44.84, lon=-0.58, start_time_utc="2026-12-15T10:30:00+00:00",
             shape=(4, 4),
         )
 
@@ -111,7 +111,7 @@ def test_build_weather_fields_request_failed_raises():
         with pytest.raises(RuntimeError, match="Open-Meteo request failed"):
             build_weather_fields(
                 lat=44.84, lon=-0.58,
-                start_time_utc="2026-07-15T10:30:00+00:00",
+                start_time_utc="2026-12-15T10:30:00+00:00",
                 shape=(4, 4),
             )
 
