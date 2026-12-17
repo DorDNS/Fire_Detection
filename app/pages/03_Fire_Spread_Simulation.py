@@ -3,14 +3,12 @@
 Interactive Streamlit page for Model 2:
 - Click on the map of France to set the fire ignition point
 - Weather, fuel and terrain parameters are fetched for the selected location
-- Run the simulation and watch the fire spread through time (+1 / +3 / +6 h)
-- Video-style animation controls below the map: play / pause / reset / speed / time scrubber
+- Run the simulation and see the simulated spread zones (+1 / +3 / +6 h)
 - Results stay on the map until you click Reset
 """
 from __future__ import annotations
 
 from datetime import datetime, date, timezone
-import time as _time
 import hashlib
 
 import folium
@@ -18,9 +16,8 @@ import numpy as np
 import requests
 import streamlit as st
 from streamlit_folium import st_folium
-from streamlit_autorefresh import st_autorefresh
 
-from src.contracts import HORIZONS_HOURS, NON_FUEL, UNBURNED, BURNING, BURNED
+from src.contracts import HORIZONS_HOURS, NON_FUEL
 from src.models.spread import simulate, generate_inputs, SyntheticConfig
 from src.data.local_inputs import load_local_inputs
 from src.utils.geo import (
@@ -31,8 +28,12 @@ from src.utils.geo import (
     to_wgs84,
 )
 
-HORIZON_COLORS = {1: "#FF0000", 3: "#FF8C00", 6: "#FFD700"}  # red, orange, yellow
-FIRE_FRONT_COLOR = "#00FF00"  # green for live fire front
+# Zone colors by time horizon
+ZONE_COLORS = {
+    "0_1h": "#FFD700",   # yellow
+    "1_3h": "#FF8C00",   # orange
+    "3_6h": "#FF0000",   # red
+}
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -154,9 +155,6 @@ def _init_state() -> None:
         "simulation_result": None,
         "ignition_cell": None,
         "grid": None,
-        "play": False,
-        "time_step": 0.0,
-        "animation_speed": 1.0,
         "selected_date": None,
     }
     for k, v in defaults.items():
@@ -195,29 +193,22 @@ def _cell_to_lonlat(grid, row: int, col: int) -> tuple[float, float]:
 
 
 def _find_ignition_cell(inputs, lon: float, lat: float) -> tuple[int, int] | None:
-    """Find the ignition cell closest to the clicked point.
-
-    Converts the clicked lon/lat to grid row/col. If that cell is combustible,
-    use it. Otherwise find the nearest combustible cell by BFS outward.
-    """
+    """Find the ignition cell closest to the clicked point."""
     n_rows, n_cols = inputs.grid.shape
 
-    # Convert clicked point to grid coordinates
     try:
         x, y = to_projected(lon, lat, inputs.grid.territory_id)
         r, c = inputs.grid.xy_to_rowcol(x, y)
     except Exception:
         r, c = n_rows // 2, n_cols // 2
 
-    # Clamp to grid bounds
     r = max(0, min(n_rows - 1, r))
     c = max(0, min(n_cols - 1, c))
 
-    # If the clicked cell is combustible, use it
     if inputs.fuel[r, c] != NON_FUEL:
         return (r, c)
 
-    # Otherwise find the nearest combustible cell (BFS outward)
+    # BFS outward to find nearest combustible cell
     for dist in range(1, max(n_rows, n_cols)):
         for dr in range(-dist, dist + 1):
             for dc in range(-dist, dist + 1):
@@ -229,42 +220,8 @@ def _find_ignition_cell(inputs, lon: float, lat: float) -> tuple[int, int] | Non
     return None
 
 
-def _build_burn_time_grid(result) -> np.ndarray:
-    """Build a grid where each cell contains the hour at which it started burning.
-
-    Cells in affected[1] burn between 0 and 1 h.
-    Cells in affected[3] but not affected[1] burn between 1 and 3 h.
-    Cells in affected[6] but not affected[3] burn between 3 and 6 h.
-    Cells never affected: burn time = infinity (never burn).
-    """
-    m1 = result.affected[1]
-    m3 = result.affected[3]
-    m6 = result.affected[6]
-
-    burn_time = np.full(m1.shape, np.inf, dtype=float)
-
-    # Cells affected at 1h: burn time in [0, 1]
-    rows1, cols1 = np.where(m1)
-    for r, c in zip(rows1.tolist(), cols1.tolist()):
-        burn_time[r, c] = 0.5  # midpoint of [0, 1]
-
-    # Cells affected at 3h but not 1h: burn time in [1, 3]
-    newly_3 = m3 & ~m1
-    rows3, cols3 = np.where(newly_3)
-    for r, c in zip(rows3.tolist(), cols3.tolist()):
-        burn_time[r, c] = 2.0  # midpoint of [1, 3]
-
-    # Cells affected at 6h but not 3h: burn time in [3, 6]
-    newly_6 = m6 & ~m3
-    rows6, cols6 = np.where(newly_6)
-    for r, c in zip(rows6.tolist(), cols6.tolist()):
-        burn_time[r, c] = 4.5  # midpoint of [3, 6]
-
-    return burn_time
-
-
-def _build_map(grid, ignition_rowcol, burn_time_grid, time_step_h: float = 0.0):
-    """Build a single folium map with ignition marker and spreading fire front."""
+def _build_map(grid, ignition_rowcol, result):
+    """Build a single folium map with ignition marker and spread zones colored by time."""
     ix, iy = grid.cell_center(ignition_rowcol[0], ignition_rowcol[1])
     ign_lon, ign_lat = to_wgs84(ix, iy, grid.territory_id)
 
@@ -277,32 +234,24 @@ def _build_map(grid, ignition_rowcol, burn_time_grid, time_step_h: float = 0.0):
         icon=folium.Icon(color="darkred", icon="info-sign"),
     ).add_to(m)
 
-    if burn_time_grid is None:
+    if result is None:
         st_folium(m, width=700, height=500, key="fire_map")
         return
 
-    n_rows, n_cols = burn_time_grid.shape
+    n_rows, n_cols = result.affected[1].shape
 
-    # Add affected cells as zones based on burn time
-    burned = burn_time_grid <= time_step_h
+    # Add cells by time horizon: 0-1h yellow, 1-3h orange, 3-6h red
+    zones = [
+        (result.affected[1], "0-1 h", ZONE_COLORS["0_1h"], 0.4),
+        (result.affected[3] & ~result.affected[1], "1-3 h", ZONE_COLORS["1_3h"], 0.5),
+        (result.affected[6] & ~result.affected[3], "3-6 h", ZONE_COLORS["3_6h"], 0.6),
+    ]
 
-    for r in range(n_rows):
-        for c in range(n_cols):
-            if not burned[r, c]:
-                continue
-            bt = burn_time_grid[r, c]
-            if np.isinf(bt):
-                continue
-            if bt <= 1.0:
-                color = HORIZON_COLORS[1]
-                opacity = 0.4
-            elif bt <= 3.0:
-                color = HORIZON_COLORS[3]
-                opacity = 0.5
-            else:
-                color = HORIZON_COLORS[6]
-                opacity = 0.6
-
+    for mask, label, color, opacity in zones:
+        if not mask.any():
+            continue
+        rows, cols = np.where(mask)
+        for r, c in zip(rows.tolist(), cols.tolist()):
             try:
                 rlon, rlat = _cell_to_lonlat(grid, r, c)
                 folium.CircleMarker(
@@ -312,26 +261,7 @@ def _build_map(grid, ignition_rowcol, burn_time_grid, time_step_h: float = 0.0):
                     fill=True,
                     fill_color=color,
                     fill_opacity=opacity,
-                    popup=f"burned at t≈{bt:.1f} h",
-                ).add_to(m)
-            except Exception:
-                continue
-
-    # Highlight the active fire front (cells burning right now)
-    front = (burn_time_grid > 0) & (burn_time_grid <= time_step_h) & (burn_time_grid > time_step_h - 0.5)
-    if front.any() and time_step_h > 0:
-        rows, cols = np.where(front)
-        for r, c in zip(rows.tolist(), cols.tolist()):
-            try:
-                rlon, rlat = _cell_to_lonlat(grid, r, c)
-                folium.CircleMarker(
-                    location=[rlat, rlat],
-                    radius=5,
-                    color="#000000",
-                    fill=True,
-                    fill_color=FIRE_FRONT_COLOR,
-                    fill_opacity=0.9,
-                    popup=f"fire front t={time_step_h:.1f} h",
+                    popup=f"{label} zone",
                 ).add_to(m)
             except Exception:
                 continue
@@ -348,8 +278,8 @@ def main() -> None:
     st.title("🔥 Fire Spread Simulation — Model 2")
     st.caption(
         "Click on the map of France to set the fire ignition point. Weather, fuel and terrain "
-        "are fetched for the selected location. Run the simulation and watch the fire spread "
-        "through time with the video-style animation controls below the map."
+        "are fetched for the selected location. Run the simulation to see the simulated spread "
+        "zones (+1 / +3 / +6 h). Results stay on the map until you click Reset."
     )
 
     # ── Sidebar: dataset parameters ──────────────────────────────────
@@ -423,8 +353,6 @@ def main() -> None:
         if new_lonlat != st.session_state.ignition_lonlat:
             st.session_state.ignition_lonlat = new_lonlat
             st.session_state.simulation_result = None
-            st.session_state.time_step = 0.0
-            st.session_state.play = False
             st.session_state.dataset_params = None
             st.rerun()
 
@@ -442,8 +370,7 @@ def main() -> None:
                 "weather": weather, "terrain": terrain, "fuel": fuel,
             }
             st.session_state.simulation_result = None
-            st.session_state.time_step = 0.0
-            st.session_state.play = False
+            st.rerun()
 
     # ── Run simulation ─────────────────────────────────────────────────
     st.sidebar.markdown("---")
@@ -473,7 +400,7 @@ def main() -> None:
             st.success(data_note)
         except Exception as exc:
             st.warning(f"⚠️ Real data unavailable ({exc}), using synthetic demo data.")
-            # Seed synthetic based on location so different clicks give different patterns
+            # Seed synthetic based on location so different clicks give different fuel patterns
             loc_seed = int(hashlib.md5(f"{lon:.4f},{lat:.4f}".encode()).hexdigest()[:8], 16) % (2**31)
             cfg = SyntheticConfig(
                 seed=loc_seed, territory_id=grid.territory_id, lon=lon, lat=lat,
@@ -495,8 +422,6 @@ def main() -> None:
         st.session_state.simulation_result = result
         st.session_state.ignition_cell = ignition
         st.session_state.grid = grid
-        st.session_state.time_step = 0.0
-        st.session_state.play = False
 
     # ── Simulation results and map ─────────────────────────────────────
     result = st.session_state.simulation_result
@@ -504,9 +429,6 @@ def main() -> None:
     ignition = st.session_state.ignition_cell
 
     if result is not None and grid is not None and ignition is not None:
-        # Build burn time grid for animation
-        burn_time_grid = _build_burn_time_grid(result)
-
         # Metrics
         st.subheader("📈 Simulation results")
         c1, c2, c3 = st.columns(3)
@@ -520,11 +442,12 @@ def main() -> None:
             st.metric("+6 h area", f"{result.area_ha[6]:.2f} ha")
             st.metric("+6 h cells", int(result.affected[6].sum()))
 
-        st.metric("Current time", f"{st.session_state.time_step:.1f} h")
-
         # Map with spreading fire
         st.subheader("🗺️ Simulated spread on the map")
-        _build_map(grid, ignition, burn_time_grid, st.session_state.time_step)
+        _build_map(grid, ignition, result)
+
+        # Legend
+        st.markdown("**Legend:** 🟡 0-1 h zone  |  🟠 1-3 h zone  |  🔴 3-6 h zone")
 
         # Source & limitations
         with st.expander("Source & limitations", expanded=False):
@@ -536,52 +459,17 @@ def main() -> None:
             for lim in result.limitations:
                 st.write(f"- {lim}")
 
-    # ── Animation controls BELOW the map ───────────────────────────────
+    # ── Reset button ───────────────────────────────────────────────────
     st.markdown("---")
-    st.subheader("🎬 Animation controls")
-
-    has_result = st.session_state.simulation_result is not None
-
-    col1, col2, col3 = st.columns([1, 1, 1])
-    with col1:
-        if st.button("▶ Play", disabled=not has_result, use_container_width=True, key="btn_play"):
-            st.session_state.play = True
-    with col2:
-        if st.button("⏸ Pause", disabled=not has_result, use_container_width=True, key="btn_pause"):
-            st.session_state.play = False
-    with col3:
-        if st.button("⏹ Reset", use_container_width=True, key="btn_reset"):
-            st.session_state.play = False
-            st.session_state.time_step = 0.0
-            st.session_state.simulation_result = None
-            st.session_state.ignition_cell = None
-            st.session_state.grid = None
-            st.session_state.dataset_params = None
-            st.session_state.selected_date = None
-            st.session_state.ignition_lonlat = None
-            st.rerun()
-
-    speed_col, time_col = st.columns([2, 3])
-    with speed_col:
-        speed = st.slider("Speed (×)", 0.1, 5.0, st.session_state.animation_speed, 0.1,
-                          key="speed_slider")
-        st.session_state.animation_speed = speed
-    with time_col:
-        time_step = st.slider(
-            "Time (h)", 0.0, 6.0, st.session_state.time_step, 0.1,
-            key="time_slider",
-        )
-        if not st.session_state.play:
-            st.session_state.time_step = time_step
-
-    # ── Auto-advance time step when playing ────────────────────────────
-    if st.session_state.play and result is not None:
-        new_time = st.session_state.time_step + 0.1 * st.session_state.animation_speed
-        if new_time > 6.0:
-            new_time = 6.0
-            st.session_state.play = False
-        st.session_state.time_step = new_time
-        count = st_autorefresh(interval=100, key="autorefresh")
+    if st.button("⏹ Reset — run a new simulation", use_container_width=True, key="btn_reset"):
+        st.session_state.play = False
+        st.session_state.time_step = 0.0
+        st.session_state.simulation_result = None
+        st.session_state.ignition_cell = None
+        st.session_state.grid = None
+        st.session_state.dataset_params = None
+        st.session_state.selected_date = None
+        st.session_state.ignition_lonlat = None
         st.rerun()
 
 
