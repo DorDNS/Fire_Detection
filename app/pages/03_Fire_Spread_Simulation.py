@@ -389,7 +389,11 @@ def main() -> None:
         inputs = None
         data_note = ""
         try:
-            start_time_utc = datetime.now(timezone.utc).isoformat()
+            # Use selected date if provided, otherwise None (most recent)
+            if st.session_state.selected_date:
+                start_time_utc = st.session_state.selected_date.isoformat() + "T00:00:00+00:00"
+            else:
+                start_time_utc = None
             inputs = load_local_inputs(grid, start_time_utc)
             inputs.temperature_c = temperature_c
             inputs.relative_humidity_pct = relative_humidity_pct
